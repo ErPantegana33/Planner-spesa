@@ -195,6 +195,8 @@ input,select{height:32px;padding:0 10px;border-radius:9px;font-size:15px}
 .ib svg{width:15px;height:15px}
 .btn.x{height:32px;padding:0 8px}
 .ic[data-act="tmenu"],.ic{background:none!important;border:0!important;box-shadow:none!important;width:36px;height:36px}
+input,select,textarea{font-size:16px}
+.seg{margin-bottom:26px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -433,7 +435,7 @@ function viewHome(){
   h+='<div class="card wide"><h3>Prossimo pasto</h3>';
   if(!nm)h+='<p class="mut" style="margin:0">Nessun pasto previsto nei prossimi 7 giorni.</p>';
   else{var miss=nm.rem.filter(function(r){return (S.stock[r[0]]||0)<r[1]-0.01}).map(function(r){return esc(r[0])});
-    h+='<p class="big">'+nm.m+'</p><p class="mut" style="margin:0 0 6px">'+(nm.i===0?'Oggi':nm.i===1?'Domani':cap(fl(nm.d)))+'</p><ul>'+nm.rem.map(function(r){return '<li>'+esc(r[0])+' '+qty(r[0],r[1])+'</li>'}).join('')+'</ul>'+(miss.length?'<p class="warnt">Ti manca: '+miss.join(', ')+'</p>':'<p class="mut" style="margin:0">Hai tutto in casa.</p>')+'<div class="row">'+(nm.i===0?'<button class="btn" data-act="homeeat" data-d="'+iso(nm.d)+'" data-m="'+esc(nm.m)+'">Mangiato</button><button class="btn s" data-act="homeskip" data-d="'+iso(nm.d)+'" data-m="'+esc(nm.m)+'">Saltato</button>':'')+'<button class="btn s" data-tab="log">Diario</button></div>'}
+    h+='<p class="big">'+nm.m+'</p><p class="mut" style="margin:0 0 6px">'+(nm.i===0?'Oggi':nm.i===1?'Domani':cap(fl(nm.d)))+'</p><ul>'+nm.rem.map(function(r){return '<li>'+esc(r[0])+' '+qty(r[0],r[1])+'</li>'}).join('')+'</ul>'+(miss.length?'<p class="warnt">Ti manca: '+miss.join(', ')+'</p>':'<p class="mut" style="margin:0">Hai tutto in casa.</p>')+'<div class="row">'+(nm.i===0?'<button class="btn" data-act="homeeat" data-d="'+iso(nm.d)+'" data-m="'+esc(nm.m)+'">Mangiato</button><button class="btn s" data-act="homeskip" data-d="'+iso(nm.d)+'" data-m="'+esc(nm.m)+'">Saltato</button>':'')+'<button class="btn s" data-tab="log" style="margin-left:auto">Diario</button></div>'}
   h+='</div>';
   var low=Object.keys(fc.out).filter(function(x){return fc.out[x]<=6}).sort(function(a,b){return fc.out[a]-fc.out[b]}).slice(0,6);
   var hSave=h;h='<div class="card wide"><h3>Alimenti in esaurimento</h3>';
@@ -453,7 +455,7 @@ function viewHome(){
   var keys=Object.keys(S.stock).filter(function(x){return S.stock[x]>0.01}),sm={};keys.forEach(function(x){sm[x]=S.stock[x]});
   h+='<div class="card"><h3>Dispensa</h3><p class="stat">'+keys.length+'</p><p class="mut" style="margin:0">alimenti in casa, '+sumStr(sm)+' in tutto</p></div>';
   return h+lowH+'</div>'+backupBox()}
-function backupBox(){return '<details class="mealbox" data-open="backup" style="margin-top:12px"'+(OPEN.backup?' open':'')+'><summary>Backup e trasferimento dati</summary><p class="mut">I dati restano nel browser di questo dispositivo. Qui puoi copiarli per metterli al sicuro o portarli su un altro dispositivo.</p><div class="row"><button class="btn s" data-act="bkshow">Mostra e copia i miei dati</button></div><textarea id="bkout" readonly rows="3" style="width:100%" aria-label="I tuoi dati"></textarea><p class="mut">Per importare dati da un altro dispositivo, incollali qui:</p><textarea id="bkin" rows="3" style="width:100%" placeholder="Incolla qui i dati" aria-label="Dati da importare"></textarea><div class="row"><button class="btn s" data-act="bkimp">Importa</button></div><p class="mut" id="bkmsg"></p></details>'}
+function backupBox(){return '<details class="mealbox" data-open="backup" style="margin-top:52px"'+(OPEN.backup?' open':'')+'><summary>Backup e trasferimento dati</summary><p class="mut">I dati restano nel browser di questo dispositivo. Qui puoi copiarli per metterli al sicuro o portarli su un altro dispositivo.</p><div class="row"><button class="btn s" data-act="bkshow">Mostra e copia i miei dati</button></div><textarea id="bkout" readonly rows="3" style="width:100%" aria-label="I tuoi dati"></textarea><p class="mut">Per importare dati da un altro dispositivo, incollali qui:</p><textarea id="bkin" rows="3" style="width:100%" placeholder="Incolla qui i dati" aria-label="Dati da importare"></textarea><div class="row"><button class="btn s" data-act="bkimp">Importa</button></div><p class="mut" id="bkmsg"></p></details>'}
 function render(){
   renderTabs();
   var v={home:viewHome,plan:viewPlan,st:viewSt,log:viewLog,buy:viewBuy}[tab]();
