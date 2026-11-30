@@ -104,6 +104,50 @@ ul{padding-left:18px;margin:4px 0}
 .shop{font-size:10px;font-weight:700;color:var(--bg);background:var(--ink);border-radius:999px;padding:1px 6px}
 .cdot{width:28px;height:28px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--bd);cursor:pointer;padding:0}
 .cdot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.mact{display:flex;align-items:center;gap:8px;margin:16px 0}
+.mact .grp{margin-left:auto;display:flex;gap:8px}
+.addm{margin-top:52px}
+.btn:disabled{opacity:.35;cursor:default}
+.ib{width:44px;padding:0}
+input,select{height:44px;padding:0 12px;border-radius:12px}
+textarea{height:auto;padding:10px 12px;border-radius:12px}
+input.g{width:80px}
+.btn{height:44px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.x{padding:0 12px;font-size:16px}
+.un{height:44px;width:48px;min-width:48px;padding:0;border-radius:12px}
+.ic{width:44px;height:44px}
+.tsel{height:44px;padding:0 14px;border-radius:12px}
+.tg{height:36px;padding:0 14px;border-radius:12px}
+.ch{height:32px;padding:0 12px;display:inline-flex;align-items:center}
+.pc{border-radius:12px}
+.card{padding:16px}
+h3,.card h3{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+h2{margin:28px 0 12px}
+.mealbox .sw:not([data-sumonly]){border-radius:12px;margin:8px 0}
+.mealbox .sw:not([data-sumonly])>.swc{border:0;padding:0}
+.mealbox summary{padding-top:16px;padding-bottom:16px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid .card{min-width:0;overflow-wrap:anywhere}
+.mact .btn{height:52px}
+.ib{width:52px;height:52px;padding:0}
+.mh{display:flex;align-items:center;gap:8px;margin:16px 0 8px}
+.mh strong{flex:1}
+.mh .mut{font-size:13px}
+.flist{border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.mealbox .flist:last-child{margin-bottom:16px}
+.fr{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;background:var(--card);border:0;border-top:1px solid var(--bd);font-family:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+.fr:first-child{border-top:0}
+.fr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .qt{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.fr[data-off="true"] .nm{text-decoration:line-through;color:var(--mut)}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd);flex:none;display:grid;place-items:center;color:var(--acfg)}
+.ck.on{background:var(--ac);border-color:var(--ac)}
+.ck.no{background:var(--warn);border-color:var(--warn)}
+.mact .btn{height:46px}
+.ib{width:46px;height:46px;padding:0}
+tr[data-buy]{cursor:pointer}
+tr[data-buy] td{padding-top:14px;padding-bottom:14px}
+.pls{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ac);color:var(--ac);font-size:14px;line-height:1;margin-right:8px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -132,6 +176,7 @@ function fmt(n){return Math.round(n*10)/10}
 function tplForDate(d){var k=iso(d),id=(S.cal&&has(S.cal,k))?S.cal[k]:S.week[wd(d)];return tplById(id)}
 function hasPlan(){return S.week.some(function(x){return x})||Object.keys(S.cal||{}).some(function(k){return S.cal[k]})}
 function swr(inner,attrs,sum){return '<div class="sw"'+(sum?' data-sumonly="1"':'')+'><div class="swx"><button class="swb" type="button" '+attrs+' aria-label="Elimina"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="swc">'+inner+'</div></div>'}
+var ARR_UP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',ARR_DN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function inkOn(hex){var n=parseInt(String(hex).slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#14181b':'#fff'}
 function cellSt(t){return t?' style="background:'+t.color+';color:'+inkOn(t.color)+';border-color:transparent"':''}
 function dayCard(d){var t=tplForDate(d),st=t?'background:'+t.color+';border-color:transparent;color:'+inkOn(t.color):'';return '<div class="card wide daycard" style="'+st+'"><div class="dayl">'+cap(d.toLocaleDateString('it-IT',{weekday:'long'}))+', '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+'</div><p class="big" style="font-size:28px;margin:2px 0 0">'+(t?esc(t.name):'Giorno libero')+'</p></div>'}
@@ -179,18 +224,23 @@ function setMeal(k,m,st){var same=mealState(k,m)===st;Object.keys(mealFoods(k,m)
 function allEat(k){mealsOf(k).forEach(function(m){Object.keys(mealFoods(k,m)).forEach(function(f){if(foodState((S.log[k]||{})[m],f)!=='eaten')setFood(k,m,f,'eaten')})})}
 function viewLog(){
   if(!hasPlan())return '<div class="empty">Assegna i template ai giorni nella scheda Piano per usare il diario.</div>';
-  var today=parse(iso(new Date())),h='<p class="mut">Segna i pasti mangiati o saltati. Tocca un alimento per segnarlo come mangiato: viene tolto dalla dispensa. Toccalo ancora per segnarlo come non mangiato, una terza volta per azzerarlo.</p>';
+  var today=parse(iso(new Date())),h='<p class="mut">Tocca un alimento per segnarlo come mangiato, toccalo ancora per segnarlo come non mangiato e una terza volta per azzerarlo.</p>';
   for(var i=0;i<7;i++){
     var d=addDays(today,-i),k=iso(d),t=tplForDate(d);
-    var title=(i===0?'Oggi, ':i===1?'Ieri, ':'')+d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-    h+='<div class="card"><div class="row" style="margin-top:0"><h2 style="margin:0;flex:1;font-size:16px">'+title+'</h2>';
-    if(!t){h+='</div><p class="mut" style="margin:0">Nessun template assegnato: giorno libero.</p></div>';continue}
-    h+='<button class="btn s" data-act="alleat" data-d="'+k+'">Ho mangiato tutto</button></div>';
-    mealsOf(k).forEach(function(m){
+    var title=cap((i===0?'oggi, ':i===1?'ieri, ':'')+d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}));
+    if(!t){h+='<div class="card" style="margin:10px 0"><strong>'+title+'</strong><p class="mut" style="margin:4px 0 0">Giorno libero.</p></div>';continue}
+    var ml=mealsOf(k),tot=0,ea=0;
+    ml.forEach(function(m){Object.keys(mealFoods(k,m)).forEach(function(f){tot++;if(foodState((S.log[k]||{})[m],f)==='eaten')ea++})});
+    var key='log'+k,op=OPEN[key]===undefined?i===0:OPEN[key];
+    h+='<details class="mealbox" data-open="'+key+'"'+(op?' open':'')+'><summary>'+title+(tot?'<span class="mut"> '+ea+'/'+tot+'</span>':'')+'</summary>';
+    h+='<div class="mact" style="margin:12px 0 0"><button class="btn s" data-act="alleat" data-d="'+k+'">Ho mangiato tutto</button></div>';
+    ml.forEach(function(m){
       var foods=mealFoods(k,m),names=Object.keys(foods),st=mealState(k,m),c=(S.log[k]||{})[m];
       if(!names.length&&!c)return;
-      h+='<div class="meal" style="flex-wrap:wrap"><div style="flex:1;min-width:120px"><strong>'+m+'</strong>'+(st==='partial'?'<span class="mut"> (in parte)</span>':'')+'</div><button class="tg e" data-act="eat" data-d="'+k+'" data-m="'+m+'" aria-pressed="'+(st==='eaten')+'">Mangiato</button><button class="tg k" data-act="skip" data-d="'+k+'" data-m="'+m+'" aria-pressed="'+(st==='skipped')+'">Saltato</button><div style="width:100%;display:flex;flex-wrap:wrap;gap:6px">'+names.map(function(f){var fs=foodState(c,f),off=fs==='off';return '<button class="ch" data-act="food" data-d="'+k+'" data-m="'+m+'" data-f="'+esc(f)+'" aria-pressed="'+(fs==='eaten')+'" data-off="'+!!off+'">'+esc(f)+' '+qty(f,foods[f])+'</button>'}).join('')+'</div></div>'});
-    h+='</div>'}
+      h+='<div class="mh"><strong>'+esc(m)+'</strong>'+(st==='partial'?'<span class="mut">in parte</span>':'')+'<button class="tg e" data-act="eat" data-d="'+k+'" data-m="'+esc(m)+'" aria-pressed="'+(st==='eaten')+'">Mangiato</button><button class="tg k" data-act="skip" data-d="'+k+'" data-m="'+esc(m)+'" aria-pressed="'+(st==='skipped')+'">Saltato</button></div><div class="flist">'+names.map(function(f){
+        var fs=foodState(c,f),ic=fs==='eaten'?'<span class="ck on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':fs==='off'?'<span class="ck no"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>':'<span class="ck"></span>';
+        return '<button class="fr" data-act="food" data-d="'+k+'" data-m="'+esc(m)+'" data-f="'+esc(f)+'" aria-pressed="'+(fs==='eaten')+'" data-off="'+(fs==='off')+'">'+ic+'<span class="nm">'+esc(f)+'</span><span class="qt">'+qty(f,foods[f])+'</span></button>'}).join('')+'</div>'});
+    h+='</details>'}
   return h}
 function allFoods(){
   var set={};S.templates.forEach(function(t){Object.keys(t.meals).forEach(function(k){(t.meals[k]||[]).forEach(function(r){if(r.f.trim())set[norm(r.f)]=1})})});
@@ -237,10 +287,10 @@ function viewTpl(){
     var cnt=(t.meals[m]||[]).length,pend=pendingMeal===t.id+'|'+m,e=esc(m),rows='';
     (t.meals[m]||[]).forEach(function(r,i){
       rows+=swr('<div class="row"><input class="f ac" data-k="f" data-m="'+e+'" data-i="'+i+'" value="'+esc(r.f)+'" placeholder="Alimento" aria-label="Alimento"'+ACA+'><input class="g" type="text" inputmode="decimal" data-k="g" data-m="'+e+'" data-i="'+i+'" value="'+(r.g||'')+'" placeholder="0" aria-label="Quantità" autocomplete="off" enterkeyhint="next"><button class="un" type="button" data-act="rowunit" data-m="'+e+'" data-i="'+i+'" aria-label="Cambia unità tra grammi e pezzi">'+unitOf(r.f)+'</button><button class="btn x dx" data-act="delrow" data-m="'+e+'" data-i="'+i+'" aria-label="Rimuovi">×</button></div>','data-act="delrow" data-m="'+e+'" data-i="'+i+'"')});
-    var det='<details class="mealbox" data-open="'+e+'"'+(OPEN[m]?' open':'')+'><summary>'+e+'<span class="mut"> '+(cnt?'('+cnt+')':'(vuoto)')+'</span></summary>'+rows+'<div class="row" style="flex-wrap:wrap"><button class="btn s" data-act="addrow" data-m="'+e+'">Aggiungi alimento</button><button class="btn s" data-act="mup" data-m="'+e+'" aria-label="Sposta il pasto su"'+(mi===0?' disabled':'')+'>↑</button><button class="btn s" data-act="mdown" data-m="'+e+'" aria-label="Sposta il pasto giù"'+(mi===keys.length-1?' disabled':'')+'>↓</button><button class="btn x dx" style="font-size:14px" data-act="delmeal" data-m="'+e+'">'+(pend?'Conferma rimozione':'Rimuovi pasto')+'</button></div></details>';
+    var det='<details class="mealbox" data-open="'+e+'"'+(OPEN[m]?' open':'')+'><summary>'+e+'<span class="mut"> '+(cnt?'('+cnt+')':'(vuoto)')+'</span></summary>'+rows+'<div class="mact"><button class="btn s" data-act="addrow" data-m="'+e+'">Aggiungi alimento</button><div class="grp"><button class="btn x dx" data-act="delmeal" data-m="'+e+'">'+(pend?'Conferma rimozione':'Rimuovi')+'</button><button class="btn s ib" data-act="mup" data-m="'+e+'" aria-label="Sposta il pasto su"'+(mi===0?' disabled':'')+'>'+ARR_UP+'</button><button class="btn s ib" data-act="mdown" data-m="'+e+'" aria-label="Sposta il pasto giù"'+(mi===keys.length-1?' disabled':'')+'>'+ARR_DN+'</button></div></div></details>';
     h+=swr(det,'data-act="delmeal" data-m="'+e+'"',true)});
   var miss=MEALS.filter(function(k){return !(k in t.meals)});
-  h+='<div class="card"><h3>Aggiungi un pasto</h3>'+(miss.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+miss.map(function(k){return '<button class="ch" data-act="addmeal" data-m="'+k+'">+ '+k+'</button>'}).join('')+'</div>':'')+'<div class="row"><input class="f" id="newmeal" placeholder="Altro pasto, per esempio Dopocena" aria-label="Nome del pasto" autocomplete="off"><button class="btn s" data-act="addmeal">Aggiungi</button></div></div>';
+  h+='<div class="card addm"><h3>Aggiungi un pasto</h3>'+(miss.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+miss.map(function(k){return '<button class="ch" data-act="addmeal" data-m="'+k+'">+ '+k+'</button>'}).join('')+'</div>':'')+'<div class="row"><input class="f" id="newmeal" placeholder="Altro pasto, per esempio Dopocena" aria-label="Nome del pasto" autocomplete="off"><button class="btn s" data-act="addmeal">Aggiungi</button></div></div>';
   return h+importBox()}
 function prodBox(){var codes=Object.keys(S.products||{});if(!codes.length)return '';return '<details class="mealbox" data-open="prod" style="margin-top:12px"'+(OPEN.prod?' open':'')+'><summary>Prodotti scansionati <span class="mut">('+codes.length+')</span></summary>'+codes.map(function(c){var q=S.products[c];return swr('<div class="row"><span style="flex:1;min-width:0">'+esc(q.label||c)+'<div class="mut">'+esc(c)+', conta come '+esc(q.name)+', '+qty(q.name,q.g)+' a confezione</div></span><button class="btn x dx" data-act="delprod" data-code="'+esc(c)+'" aria-label="Dimentica prodotto">×</button></div>','data-act="delprod" data-code="'+esc(c)+'"')}).join('')+'</details>'}
 function viewSt(){
@@ -263,9 +313,9 @@ function viewBuy(){
   else{var sd=Math.max(0,run-1);
     h+='<div class="card sum w"><p class="big">'+(sd===0?'Fai la spesa oggi':'Prossima spesa: '+fl(addDays(today,sd)))+'</p><p class="mut" style="margin:0">'+esc(first)+' finisce '+(run===0?'oggi':'il '+fl(addDays(today,run)))+'.</p></div>'}
   var rows=Object.keys(tot).sort().map(function(f){var have=S.stock[f]||0,need=tot[f]-have;return {f:f,tot:tot[f],have:have,buy:need}}).filter(function(r){return r.buy>0.01});
-  h+='<h2>Da comprare</h2>';
+  h+='<h2>Da comprare</h2>'+(rows.length?'<div class="seg"><button data-act="bview" data-v="0" aria-pressed="'+(!S.buyExt)+'">Essenziale</button><button data-act="bview" data-v="1" aria-pressed="'+(!!S.buyExt)+'">Esteso</button></div><p class="mut" style="margin-top:0">Tocca un alimento per aggiungerlo alla dispensa.</p>':'');
   if(!rows.length)h+='<div class="empty">Hai già tutto per i prossimi '+H+' giorni.</div>';
-  else h+='<div style="overflow-x:auto"><table><tr><th>Alimento</th><th class="n">Serve</th><th class="n">In casa</th><th class="n">Compra</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.f)+'</td><td class="n">'+qty(r.f,r.tot)+'</td><td class="n">'+qty(r.f,r.have)+'</td><td class="n"><strong>'+qty(r.f,r.buy)+'</strong></td></tr>'}).join('')+'</table></div>';
+  else{var ext=!!S.buyExt;h+='<table><tr><th>Alimento</th>'+(ext?'<th class="n">Serve</th><th class="n">In casa</th>':'')+'<th class="n">Compra</th></tr>'+rows.map(function(r){return '<tr data-buy="'+esc(r.f)+'" data-need="'+fmt(r.buy)+'"><td>'+esc(r.f)+'</td>'+(ext?'<td class="n">'+qty(r.f,r.tot)+'</td><td class="n">'+qty(r.f,r.have)+'</td>':'')+'<td class="n"><strong>'+qty(r.f,r.buy)+'</strong></td></tr>'}).join('')+'</table>'}
   return h}
 var stream=null,timer=null,zr=null,scanned=false;
 var NOCAM='Non riesco a usare la fotocamera. Apri la pagina direttamente nel browser e consenti la fotocamera, oppure scrivi il codice qui sotto.';
@@ -355,9 +405,6 @@ function viewHome(){
   h+='<div class="card"><h3>Aderenza, 7 giorni</h3>'+(A+B?'<p class="stat">'+Math.round(A/(A+B)*100)+'%</p><p class="mut" style="margin:0">alimenti mangiati su '+days+(days===1?' giorno registrato':' giorni registrati')+'</p>':'<p class="mut" style="margin:0">Registra qualche pasto nel diario per vedere la percentuale.</p>')+'</div>';
   var keys=Object.keys(S.stock).filter(function(x){return S.stock[x]>0.01}),sm={};keys.forEach(function(x){sm[x]=S.stock[x]});
   h+='<div class="card"><h3>Dispensa</h3><p class="stat">'+keys.length+'</p><p class="mut" style="margin:0">alimenti in casa, '+sumStr(sm)+' in tutto</p></div>';
-  var H=S.horizon||7,tt={};for(i=0;i<H;i++){var nn=needs(addDays(today,i),i===0);for(f in nn)tt[f]=(tt[f]||0)+nn[f]}
-  var cnt=0,gs={};for(f in tt){var bb=tt[f]-(S.stock[f]||0);if(bb>0.01){cnt++;gs[f]=bb}}
-  h+='<div class="card"><h3>Spesa</h3><p class="stat">'+cnt+'</p><p class="mut" style="margin:0 0 6px">alimenti per i prossimi '+H+' giorni'+(cnt?', '+sumStr(gs):'')+'</p>'+(cnt?'<button class="btn s" data-tab="buy">Vedi lista</button>':'')+'</div>';
   return h+'</div>'+backupBox()}
 function backupBox(){return '<details class="mealbox" data-open="backup" style="margin-top:12px"'+(OPEN.backup?' open':'')+'><summary>Backup e trasferimento dati</summary><p class="mut">I dati restano nel browser di questo dispositivo. Qui puoi copiarli per metterli al sicuro o portarli su un altro dispositivo.</p><div class="row"><button class="btn s" data-act="bkshow">Mostra e copia i miei dati</button></div><textarea id="bkout" readonly rows="3" style="width:100%" aria-label="I tuoi dati"></textarea><p class="mut">Per importare dati da un altro dispositivo, incollali qui:</p><textarea id="bkin" rows="3" style="width:100%" placeholder="Incolla qui i dati" aria-label="Dati da importare"></textarea><div class="row"><button class="btn s" data-act="bkimp">Importa</button></div><p class="mut" id="bkmsg"></p></details>'}
 function render(){
@@ -382,6 +429,8 @@ function afterFood(el){
   if(f&&qi&&!qi.value&&lq){qi.value=lq;if(row){var t=tplById(cur),r=t&&t.meals[el.dataset.m]&&t.meals[el.dataset.m][+el.dataset.i];if(r){r.g=lq;save()}}}}
 function syncUnit(el){afterFood(el)}
 function findRow(m,i,k){var l=document.querySelectorAll('#view input[data-k]');for(var x=0;x<l.length;x++){if(l[x].dataset.m===m&&l[x].dataset.i===String(i)&&l[x].dataset.k===k)return l[x]}return null}
+function openBuy(f,need){var lq=S.lastQty[f]||0,def=lq||(parseFloat(need)>0?parseFloat(need):''),u=unitOf(f);pkMode='buy';
+  pkOpen('<h2 style="margin-top:0">Aggiungi alla dispensa</h2><p class="mut" style="margin-top:0">'+esc(f)+(lq?', ultima quantità salvata: '+qty(f,lq):'')+'</p><label for="bqty" class="mut">Quantità da aggiungere</label><div class="row"><input class="f" id="bqty" type="text" inputmode="decimal" value="'+def+'" placeholder="0" aria-label="Quantità" autocomplete="off" enterkeyhint="done"><span class="mut" style="min-width:24px">'+u+'</span></div><div class="row"><button class="btn" data-act="buygo" data-f="'+esc(f)+'">Aggiungi alla dispensa</button><button class="btn s" data-act="pkclose">Annulla</button></div>')}
 function newTplObj(){var nt={id:uid(),name:'Giorno '+(S.templates.length+1),meals:{},color:PAL[S.templates.length%PAL.length]};['Colazione','Pranzo','Cena'].forEach(function(k){nt.meals[k]=[]});S.templates.push(nt);cur=nt.id}
 function openTplSwitch(){pkMode='tsw';var h='<h2 style="margin-top:0">I tuoi template</h2><div class="pkl">';S.templates.forEach(function(t){h+='<div class="pki" data-a="switch" data-t="'+t.id+'"><span>'+dotHtml(t)+' '+esc(t.name)+'</span>'+(t.id===cur?'<span class="mut">attuale</span>':'')+'</div>'});h+='<div class="pki new" data-a="new">+ Nuovo template</div></div><div class="row"><button class="btn s" data-act="pkclose">Chiudi</button></div>';pkOpen(h)}
 function openTplMenu(){var t=tplById(cur);if(!t)return;pkMode='tmenu';pkOpen('<h2 style="margin-top:0">'+esc(t.name)+'</h2><div class="pkl"><div class="pki" data-a="rename">Rinomina</div><div class="pki" data-a="dup">Duplica</div><div class="pki danger" data-a="del">Elimina</div></div><div class="row"><button class="btn s" data-act="pkclose">Annulla</button></div>')}
@@ -411,6 +460,7 @@ document.addEventListener('input',function(e){if(e.target.id==='pks')pkFill(e.ta
 document.addEventListener('click',function(e){
   var t=e.target;
   if(t.id==='pick'){pkClose();return}
+  var tr=t.closest&&t.closest('tr[data-buy]');if(tr){openBuy(tr.dataset.buy,tr.dataset.need);return}
   var d=t.closest&&t.closest('.pki');
   if(d){if(d.dataset.a)pkAction(d);else if(pkMode==='tpl')applyTpl(d.dataset.t);else pkChoose(d.dataset.v);return}
   if(t.classList&&t.classList.contains('ac'))openPick(t)});
@@ -419,6 +469,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){if(pkMode)pkClose();return}
   if(e.key!=='Enter'||e.isComposing)return;
   var el=e.target;if(!el||!el.dataset)return;
+  if(el.id==='bqty'){e.preventDefault();var gb=document.querySelector('[data-act=buygo]');if(gb)gb.click();return}
   if(el.id==='rnin'){e.preventDefault();var rb=document.querySelector('[data-act=rngo]');if(rb)rb.click();return}
   if(el.id==='pks'){e.preventDefault();var fi=document.querySelector('#pkl .pki');var txt=el.value.trim();if(fi)pkChoose(fi.dataset.v);else if(txt)pkChoose(txt);return}
   if((el.id==='nf'||el.id==='scn')&&!el.value.trim()){e.preventDefault();openPick(el);return}
@@ -473,6 +524,8 @@ document.addEventListener('click',function(e){
     var nt2={id:uid(),name:pd.name,meals:{},color:PAL[S.templates.length%PAL.length]};
     pd.order.forEach(function(k){nt2.meals[k]=pd.meals[k].map(function(x){var fk=norm(x.f);if(x.u==='pz')S.units[fk]='pz';S.lastQty[fk]=x.g;return {f:x.f,g:x.g}})});
     S.templates.push(nt2);cur=nt2.id;OPEN.imp=false}
+  else if(a==='buygo'){var bf=b.dataset.f,bq=num(document.getElementById('bqty').value);if(!(bq>0))return;S.stock[bf]=(S.stock[bf]||0)+bq;S.lastQty[bf]=bq;pkClose()}
+  else if(a==='bview'){S.buyExt=b.dataset.v==='1'}
   else if(a==='tswitch'){openTplSwitch();return}
   else if(a==='tmenu'){openTplMenu();return}
   else if(a==='rngo'){var rn=document.getElementById('rnin');if(t)t.name=(rn.value||'').trim()||'Senza nome';pkClose()}
