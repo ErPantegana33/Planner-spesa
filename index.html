@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Spesa e dieta"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Spesa e dieta</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap">
@@ -228,6 +228,7 @@ input,select,textarea{font-size:16px}
 .pastbox>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:-4px 5px 0 0;transition:transform .15s}
 .pastbox[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .mh{flex-wrap:wrap;row-gap:6px}.mh .mname{display:contents}.mh .mname strong{flex:0 0 100%}.mh .tchip{margin-right:auto}
+html,body,*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
