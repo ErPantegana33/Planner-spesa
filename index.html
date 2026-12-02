@@ -230,12 +230,32 @@ input,select,textarea{font-size:16px}
 .mh{flex-wrap:wrap;row-gap:6px}.mh .mname{display:contents}.mh .mname strong{flex:0 0 100%}.mh .tchip{margin-right:auto}
 html,body,*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
 .ver{font-size:11px;font-weight:500;color:var(--mut);opacity:.7;letter-spacing:0;margin-left:6px;vertical-align:baseline}
+.lk{font-size:11px;font-weight:600;color:var(--mut);background:var(--soft);border-radius:999px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.mact>.ic{margin-left:auto}
+.tray{display:none;align-items:center;gap:2px;margin-left:auto}
+.mact.open .tray{display:flex;animation:trin .16s ease-out}
+.mact.open>[data-act=addrow]{display:none}
+.mact.open>.ic{margin-left:0}
+.tray button{width:34px;height:32px;display:grid;place-items:center;border:0;background:none;padding:0;border-radius:10px;color:var(--ink);cursor:pointer}
+.tray button:active{background:var(--soft)}
+.tray button.bad{color:var(--bad)}
+.tray button[disabled]{opacity:.28;cursor:default}
+@keyframes trin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.mact>.ic{width:40px;height:32px;position:relative}
+.mact>.ic::after{content:"";position:absolute;inset:-6px -10px}
+#mpop{position:fixed;inset:0;z-index:60}
+#mpop .mpbk{position:absolute;inset:0;width:100%;height:100%;border-radius:0;background:none}
+#mpop .mpc{position:absolute;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#mpop button{width:40px;height:40px;border:0;background:none;color:var(--ink);border-radius:10px;display:grid;place-items:center;cursor:pointer;padding:0}
+#mpop button:active{background:var(--soft)}
+#mpop button.bad{color:var(--bad)}
+#mpop button[disabled]{opacity:.28;cursor:default}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><h1>Spesa e dieta<span class="ver">v1</span></h1><button id="themebtn" class="ic" type="button" aria-label="Cambia tema"></button></header>
+<header class="top"><h1>Spesa e dieta<span class="ver">v0.6</span></h1><button id="themebtn" class="ic" type="button" aria-label="Cambia tema"></button></header>
 <nav role="tablist" id="tabs"></nav>
 <section id="view"></section>
 </main>
@@ -283,6 +303,7 @@ if(!S.products)S.products={};
 if(!S.units)S.units={};if(!S.lastQty)S.lastQty={};if(!S.cal)S.cal={};if(!S.planMode)S.planMode='week';if(!S.have)S.have={};if(!S.noQty)S.noQty={};if(!S.groups)S.groups={};if(!S.lastPick)S.lastPick={};var gUnitSel='g';
 var PAL=['#e5484d','#f5873b','#e0a800','#3fa66b','#2a9d9f','#3e7cf0','#8a63d2','#d6409f'];
 S.templates.forEach(function(t,i){if(!t.color)t.color=PAL[i%PAL.length];Object.keys(t.meals).forEach(function(m){t.meals[m].forEach(function(r){var k=String(r.f||'').trim().toLowerCase();if(k&&r.g>0&&!S.lastQty[k])S.lastQty[k]=r.g})})});
+relink();
 for(var lk in S.log){for(var lm in S.log[lk]){var le=S.log[lk][lm];if(!le.items)le.items={};if(!le.out)le.out={};if(!le.src)le.src={};if(!le.off){le.off={};if(le.s==='skipped'){var lf=mealFoods(lk,lm);for(var lx in lf)le.off[lx]=1}}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function tplById(id){return S.templates.filter(function(t){return t.id===id})[0]}
@@ -394,8 +415,69 @@ function viewWk(){
   if(sh)h+='<p class="mut" style="margin-top:0">Prossima spesa consigliata: <strong>'+(sh===iso(today)?'oggi':cap(fl(parse(sh))))+'</strong></p>';
   return h}
 function viewPlan(){return viewWk()+viewTpl()}
-function importBox(){return '<details class="mealbox" data-open="imp" style="margin-top:12px"'+(OPEN.imp?' open':'')+'><summary>Importa un giorno da testo (IA)</summary><p class="mut">Copia le istruzioni, incollale in una chat con un’IA insieme alla dieta del giorno, poi incolla qui la risposta.</p><div class="row"><button class="btn s" data-act="impcopy">Copia le istruzioni per l’IA</button></div><textarea id="impprompt" readonly rows="3" style="width:100%" aria-label="Istruzioni per l’IA"></textarea><p class="mut">Risposta dell’IA:</p><textarea id="impin" rows="6" style="width:100%" placeholder="NOME: Giorno A" aria-label="Giorno da importare"></textarea><div class="row"><button class="btn s" data-act="impgo">Importa come template</button></div><p class="mut" id="impmsg"></p></details>'}
-var IMPPROMPT='Converti il giorno di dieta che ti allego nel formato qui sotto, senza aggiungere altro testo. Regole: prima riga NOME: seguita dal nome del giorno; poi per ogni pasto una riga con il nome del pasto e i due punti (Colazione:, Spuntino:, Pranzo:, Merenda:, Cena:); poi un alimento per riga nel formato "- alimento | quantità | unità". L’unità è g per i grammi oppure un per le unità (per esempio un pacchetto di pavesini è "1 | un"). Se la quantità non è indicata, lasciala vuota ("- sale | | g"). Usa nomi semplici, al singolare e in minuscolo (per esempio "prosciutto cotto", non "prosciutto cotto di alta qualità"). Se ci sono alternative scegli la prima. Esempio:\nNOME: Giorno A\nColazione:\n- latte | 200 | g\n- pavesini | 1 | un\nPranzo:\n- pasta | 80 | g\n- petto di pollo | 150 | g';
+function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function relink(){if(!S.saved)S.saved={};if(!S.savedSlot)S.savedSlot={};S.templates.forEach(function(t){if(!t.link)return;Object.keys(t.link).forEach(function(m){var n=t.link[m];if(!(m in t.meals)||!has(S.saved,n)){delete t.link[m];return}t.meals[m]=S.saved[n]})})}
+function findSaved(n){var l=String(n).trim().toLowerCase(),k=Object.keys(S.saved||{}),i;for(i=0;i<k.length;i++)if(k[i].toLowerCase()===l)return k[i];return null}
+function usesOf(n){var o=[];S.templates.forEach(function(t){if(t.link)Object.keys(t.link).forEach(function(m){if(t.link[m]===n)o.push(t.name)})});return o}
+function applySaved(t,n,slot){if(!(slot in t.meals))addMealAt(t,slot);t.meals[slot]=S.saved[n];t.link=t.link||{};t.link[slot]=n;OPEN[slot]=true}
+function savedBox(){var k=Object.keys(S.saved||{}).sort();if(!k.length)return '';return '<details class="mealbox" data-open="sv" style="margin-top:12px"'+(OPEN.sv?' open':'')+'><summary>Pasti salvati <span class="mut">('+k.length+')</span></summary><div class="flist" style="margin-top:12px">'+k.map(function(n){var u=usesOf(n).length;return '<button class="fr" data-act="svopen" data-n="'+esc(n)+'"><span class="nm">'+esc(n)+'</span><span class="qt">'+u+(u===1?' giorno':' giorni')+'</span></button>'}).join('')+'</div></details>'}
+function openUseSaved(){var k=Object.keys(S.saved||{}).sort();pkMode='usesv';pkOpen('<h2 style="margin-top:0">Usa un pasto salvato</h2><div class="pkl">'+k.map(function(n){return '<div class="pki" data-a="usesv" data-n="'+esc(n)+'"><span>'+esc(n)+'</span><span class="mut">'+esc(S.savedSlot[n]||'')+'</span></div>'}).join('')+'</div>')}
+function openSaveMeal(t,m){pkMode='svn';pkOpen('<h2 style="margin-top:0">Salva come pasto</h2><p class="mut" style="margin-top:0">Dagli un nome per riusarlo in altri giorni. Se lo modifichi, cambia ovunque.</p><input id="svin" class="f" style="width:100%" value="'+esc(m+' '+t.name.toLowerCase())+'" aria-label="Nome del pasto" autocomplete="off" enterkeyhint="done"><div class="row"><button class="btn" data-act="msavego" data-m="'+esc(m)+'">Salva</button></div><p class="mut" id="svmsg" style="margin:0"></p>');var i=document.getElementById('svin');if(i){i.focus();i.select()}}
+function trayHtml(m,i,n,lk){var e=esc(m),S1='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">',UP=S1+'<path d="M6 15l6-6 6 6"/></svg>',DN=S1+'<path d="M6 9l6 6 6-6"/></svg>',X=S1+'<path d="M6 6l12 12M18 6L6 18"/></svg>',BM=function(f){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="'+f+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>'};
+  return '<div class="tray"><button type="button" data-act="mpup" data-m="'+e+'" aria-label="Sposta il pasto su"'+(i===0?' disabled':'')+'>'+UP+'</button><button type="button" data-act="mpdown" data-m="'+e+'" aria-label="Sposta il pasto giù"'+(i===n-1?' disabled':'')+'>'+DN+'</button><button type="button" class="bad" data-act="mpdel" data-m="'+e+'" aria-label="Rimuovi il pasto">'+X+'</button>'+(lk?'<button type="button" data-act="mpdetach" data-m="'+e+'" aria-label="Pasto salvato: tocca per renderlo indipendente" title="Pasto salvato: tocca per renderlo indipendente">'+BM('currentColor')+'</button>':'<button type="button" data-act="mpsave" data-m="'+e+'" aria-label="Salva come pasto">'+BM('none')+'</button>')+'</div>'}
+document.addEventListener('click',function(e){document.querySelectorAll('.mact.open').forEach(function(x){if(!x.contains(e.target)){x.classList.remove('open');var d=x.querySelector('[data-act=mmenu]');if(d)d.setAttribute('aria-expanded','false')}})});
+function closeMPop(){var o=document.getElementById('mpop');if(o)o.remove()}
+function openMealPop(b,t,m){closeMPop();var keys=Object.keys(t.meals),i=keys.indexOf(m),lk=t.link&&t.link[m],e=esc(m),r=b.getBoundingClientRect();if(i<0)return;
+  var UP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',DN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',X='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',BM=function(f){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="'+f+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>'};
+  var o=document.createElement('div');o.id='mpop';
+  o.innerHTML='<button type="button" class="mpbk" data-act="mpclose" aria-label="Chiudi"></button><div class="mpc"><button type="button" data-act="mpup" data-m="'+e+'" aria-label="Sposta il pasto su"'+(i===0?' disabled':'')+'>'+UP+'</button><button type="button" data-act="mpdown" data-m="'+e+'" aria-label="Sposta il pasto giù"'+(i===keys.length-1?' disabled':'')+'>'+DN+'</button><button type="button" class="bad" data-act="mpdel" data-m="'+e+'" aria-label="Rimuovi il pasto">'+X+'</button>'+(lk?'<button type="button" data-act="mpdetach" data-m="'+e+'" aria-label="Pasto salvato: tocca per renderlo indipendente" title="Pasto salvato: tocca per renderlo indipendente">'+BM('currentColor')+'</button>':'<button type="button" data-act="mpsave" data-m="'+e+'" aria-label="Salva come pasto">'+BM('none')+'</button>')+'</div>';
+  document.body.appendChild(o);var c=o.querySelector('.mpc'),h=c.offsetHeight,top=r.bottom+4;if(top+h>window.innerHeight-8)top=Math.max(8,r.top-h-4);c.style.top=top+'px';c.style.right=Math.max(8,document.documentElement.clientWidth-r.right-7)+'px'}
+function openMealMenu(t,m){var keys=Object.keys(t.meals),i=keys.indexOf(m),lk=t.link&&t.link[m];if(i<0)return;pkMode='mm';var e=esc(m);
+  pkOpen('<h2 style="margin-top:0">'+e+'</h2>'+(lk?'<p class="mut" style="margin-top:0">Pasto salvato “'+esc(lk)+'”, usato in '+usesOf(lk).length+' giorni: se lo modifichi cambia ovunque.</p>':'')+'<div class="pkl">'+(i>0?'<div class="pki" data-a="mmup" data-m="'+e+'">Sposta su</div>':'')+(i<keys.length-1?'<div class="pki" data-a="mmdown" data-m="'+e+'">Sposta giù</div>':'')+(lk?'<div class="pki" data-a="mmdetach" data-m="'+e+'">Rendi indipendente</div>':'<div class="pki" data-a="mmsave" data-m="'+e+'">Salva come pasto</div>')+'<div class="pki danger" data-a="mmdel" data-m="'+e+'">Rimuovi pasto</div></div>')}
+function openSaved(n){var rows=S.saved[n];if(!rows){pkClose();return}pkMode='svo';var u=usesOf(n);pkOpen('<h2 style="margin-top:0">'+esc(n)+'</h2><p class="mut" style="margin-top:0">'+(u.length?'Usato in: '+esc(u.join(', '))+'.':'Non è usato in nessun giorno.')+' Per cambiare gli alimenti apri il pasto in un giorno: la modifica vale ovunque.</p>'+(rows.length?rows.map(function(r){return '<div class="row"><span style="flex:1">'+esc(r.f)+'</span><span class="mut">'+(r.g>0?qty(r.f,r.g):'q.b.')+'</span></div>'}).join(''):'<p class="mut">Il pasto è vuoto.</p>')+'<div class="row"><button class="btn s" data-act="svren" data-n="'+esc(n)+'">Rinomina</button><button class="btn s danger" style="margin-left:auto" data-act="svdel" data-n="'+esc(n)+'">Elimina</button></div>')}
+function importBox(){return '<details class="mealbox" data-open="imp" style="margin-top:12px"'+(OPEN.imp?' open':'')+'><summary>Importa la dieta da testo (IA)</summary><p class="mut">Copia le istruzioni, incollale in una chat con un’IA e allega la dieta (anche foto o PDF). Poi incolla qui la risposta: crea in un colpo tutti i giorni e i pasti che si ripetono.</p><div class="row"><button class="btn s" data-act="impcopy">Copia le istruzioni per l’IA</button></div><textarea id="impprompt" readonly rows="3" style="width:100%" aria-label="Istruzioni per l’IA"></textarea><p class="mut">Risposta dell’IA:</p><textarea id="impin" rows="6" style="width:100%" placeholder="GIORNO: Giorno A" aria-label="Dieta da importare"></textarea><div class="row"><button class="btn s" data-act="impgo">Importa la dieta</button></div><p class="mut" id="impmsg"></p></details>'}
+var IMPPROMPT='Converti la dieta che ti allego (foto, PDF o testo, con uno o più giorni) nel formato qui sotto, senza aggiungere altro testo.\nRegole:\n1) Scrivi un blocco "GIORNO: nome" per ogni giorno tipo della dieta (per esempio Giorno A, Giorno B). Se ogni giorno della settimana è diverso, un blocco per ciascuno (Lunedì, Martedì...).\n2) Dentro il giorno, per ogni pasto una riga con il nome e i due punti (Colazione:, Spuntino:, Pranzo:, Merenda:, Cena:), poi un alimento per riga nel formato "- alimento | quantità | unità".\n3) L’unità è g per i grammi oppure un per le unità (un pacchetto di pavesini è "1 | un"). Se la quantità non è indicata lasciala vuota ("- sale | | g").\n4) Nomi semplici, al singolare e in minuscolo (per esempio "prosciutto cotto"). Se ci sono alternative scegli la prima.\n5) Se lo stesso pasto (stessi alimenti e stesse quantità) compare in più giorni, definiscilo una sola volta all’inizio con "PASTO: nome breve" (per esempio "PASTO: Colazione yogurt") e nei giorni richiamalo con "Colazione: @Colazione yogurt". I blocchi PASTO vanno prima dei GIORNO. I pasti che compaiono una volta sola scrivili direttamente nel giorno.\n6) Facoltativo: se la dieta dice quale giorno va in quale giorno della settimana, aggiungi in fondo una riga "SETTIMANA: lun=Giorno A; mar=Giorno B; mer=Giorno A".\nEsempio:\nPASTO: Colazione yogurt\n- yogurt | 125 | g\n- fette biscottate | 30 | g\n\nGIORNO: Giorno A\nColazione: @Colazione yogurt\nPranzo:\n- pasta | 80 | g\n- petto di pollo | 150 | g\n\nGIORNO: Giorno B\nColazione: @Colazione yogurt\nPranzo:\n- riso | 80 | g\n\nSETTIMANA: lun=Giorno A; mar=Giorno B';
+function parseRow(l){var p=l.replace(/^[-•*]\s*/,'').split('|').map(function(x){return x.trim()});if(!p[0])return null;return {f:p[0].toLowerCase(),g:num(p[1]||'0'),u:/^(pz|pezz|pc|un)/i.test(p[2]||'')?'pz':'g'}}
+function parseDiet(txt){
+  var defs={},defOrder=[],days=[],week='',cur=null,day=null,mode='';
+  txt.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).forEach(function(l){
+    var m;
+    if((m=l.match(/^settimana\s*:\s*(.+)$/i))){week=m[1];cur=null;mode='';return}
+    if((m=l.match(/^pasto\s*:\s*(.+)$/i))){var dn=m[1].trim();defs[dn]={rows:[]};defOrder.push(dn);cur=defs[dn].rows;mode='def';day=null;return}
+    if((m=l.match(/^(?:giorno|nome)\s*:\s*(.+)$/i))){day={name:m[1].trim(),meals:{},order:[],link:{}};days.push(day);cur=null;mode='day';return}
+    if(/^[-•*]/.test(l)){if(!cur)return;var r=parseRow(l);if(r)cur.push(r);return}
+    if(mode==='def')return;
+    var ref=null,h=l;if((m=l.match(/^(.+?)\s*:\s*@\s*(.+)$/))){h=m[1];ref=m[2].trim()}else h=l.replace(/:\s*$/,'').trim();
+    if(!h)return;
+    if(!day){day={name:'Giorno importato',meals:{},order:[],link:{}};days.push(day);mode='day'}
+    h=cap1(h.toLowerCase());if(!day.meals[h]){day.meals[h]=[];day.order.push(h)}
+    cur=day.meals[h];if(ref)day.link[h]=ref});
+  return {defs:defs,defOrder:defOrder,days:days,week:week}}
+function importDiet(txt){
+  var pd=parseDiet(txt);
+  var any=pd.days.some(function(d){return d.order.some(function(k){return d.meals[k].length||d.link[k]})});
+  if(!pd.days.length||!any)return null;
+  var reg=function(rows){return rows.map(function(x){var fk=norm(x.f);if(x.u==='pz')S.units[fk]='pz';if(x.g>0)S.lastQty[fk]=x.g;return {f:x.f,g:x.g}})};
+  var map={},made=0,nd=[];
+  pd.defOrder.forEach(function(dn){
+    var rows=reg(pd.defs[dn].rows),name=cap1(dn),ex=findSaved(name);
+    if(ex&&JSON.stringify(S.saved[ex])===JSON.stringify(rows)){map[dn.toLowerCase()]=ex;return}
+    if(ex){var k=2;while(findSaved(name+' ('+k+')'))k++;name=name+' ('+k+')'}
+    S.saved[name]=rows;map[dn.toLowerCase()]=name;made++});
+  var byName={};
+  pd.days.forEach(function(d){
+    var nm=d.name,k=2;while(S.templates.some(function(t){return t.name.toLowerCase()===nm.toLowerCase()}))nm=d.name+' ('+(k++)+')';
+    var nt={id:uid(),name:nm,meals:{},link:{},color:PAL[S.templates.length%PAL.length]};
+    d.order.forEach(function(sl){
+      var rn=d.link[sl],sn=rn&&map[rn.toLowerCase()];
+      if(sn){nt.meals[sl]=S.saved[sn];nt.link[sl]=sn;if(!S.savedSlot[sn])S.savedSlot[sn]=sl}
+      else nt.meals[sl]=reg(d.meals[sl])});
+    S.templates.push(nt);nd.push(nt);byName[d.name.toLowerCase()]=nt.id});
+  Object.keys(S.saved).forEach(function(n){if(!S.savedSlot[n])S.savedSlot[n]='Pasto'});
+  var wk=0,WD={lun:0,mar:1,mer:2,gio:3,ven:4,sab:5,dom:6};
+  if(pd.week)pd.week.split(/[;,]/).forEach(function(p){var m=p.trim().match(/^([a-zàèéìòù]+)\s*[=:]\s*(.+)$/i);if(!m)return;var i=WD[m[1].toLowerCase().slice(0,3)],id=byName[m[2].trim().toLowerCase()];if(i===undefined||!id)return;if(!S.week[i]){S.week[i]=id;wk++}});
+  cur=nd[0].id;
+  return {days:nd.length,saved:made,week:wk}}
 function parseDay(txt){
   var name='Giorno importato',meals={},cur=null,order=[];
   txt.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).forEach(function(l){
@@ -411,14 +493,14 @@ function viewTpl(){
   h+='<div class="row" style="flex-wrap:wrap" role="group" aria-label="Colore del template">'+PAL.map(function(c){return '<button class="cdot" type="button" data-act="tcolor" data-c="'+c+'" style="background:'+c+'" aria-pressed="'+(t.color===c)+'" aria-label="Colore"></button>'}).join('')+'</div>';
   var keys=Object.keys(t.meals);
   keys.forEach(function(m,mi){
-    var cnt=(t.meals[m]||[]).length,pend=pendingMeal===t.id+'|'+m,e=esc(m),rows='';
+    var cnt=(t.meals[m]||[]).length,pend=pendingMeal===t.id+'|'+m,e=esc(m),rows='',lkn=(t.link&&t.link[m])||'';
     (t.meals[m]||[]).forEach(function(r,i){
       rows+=swr('<div class="row"><input class="f ac" data-k="f" data-m="'+e+'" data-i="'+i+'" value="'+esc(r.f)+'" placeholder="Alimento" aria-label="Alimento"'+ACA+'><input class="g" type="text" inputmode="decimal" data-k="g" data-m="'+e+'" data-i="'+i+'" value="'+(r.g||'')+'" placeholder="-" aria-label="Quantità" autocomplete="off" enterkeyhint="next"><button class="un" type="button" data-act="rowunit" data-m="'+e+'" data-i="'+i+'" aria-label="Cambia unità tra grammi e unità">'+ulab(unitOf(r.f))+'</button><button class="btn x dx" data-act="delrow" data-m="'+e+'" data-i="'+i+'" aria-label="Rimuovi">×</button></div>','data-act="delrow" data-m="'+e+'" data-i="'+i+'"')});
-    var det='<details class="mealbox" data-open="'+e+'"'+(OPEN[m]?' open':'')+'><summary>'+e+'<span class="mut"> '+(cnt?'('+cnt+')':'(vuoto)')+'</span></summary>'+rows+'<div class="mact"><button class="btn s" data-act="addrow" data-m="'+e+'">Aggiungi alimento</button><div class="grp"><button class="btn x dx" data-act="delmeal" data-m="'+e+'">'+(pend?'Conferma rimozione':'Rimuovi')+'</button><button class="btn s ib" data-act="mup" data-m="'+e+'" aria-label="Sposta il pasto su"'+(mi===0?' disabled':'')+'>'+ARR_UP+'</button><button class="btn s ib" data-act="mdown" data-m="'+e+'" aria-label="Sposta il pasto giù"'+(mi===keys.length-1?' disabled':'')+'>'+ARR_DN+'</button></div></div></details>';
+    var det='<details class="mealbox" data-open="'+e+'"'+(OPEN[m]?' open':'')+'><summary>'+e+'<span class="mut"> '+(cnt?'('+cnt+')':'(vuoto)')+'</span>'+(lkn?'<span class="lk">'+esc(lkn)+'</span>':'')+'</summary>'+rows+'<div class="mact"><button class="btn s" data-act="addrow" data-m="'+e+'">Aggiungi alimento</button>'+trayHtml(m,mi,keys.length,lkn)+'<button class="ic" type="button" aria-expanded="false" data-act="mmenu" data-m="'+e+'" aria-label="Azioni sul pasto"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div></details>';
     h+=swr(det,'data-act="delmeal" data-m="'+e+'"',true)});
   var miss=MEALS.filter(function(k){return !(k in t.meals)});
-  h+='<div class="card addm"><h3>Aggiungi un pasto</h3>'+(miss.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+miss.map(function(k){return '<button class="ch" data-act="addmeal" data-m="'+k+'">+ '+k+'</button>'}).join('')+'</div>':'')+'<div class="row"><input class="f" id="newmeal" placeholder="Altro pasto (es. Dopocena)" aria-label="Nome del pasto" autocomplete="off"><button class="btn s" data-act="addmeal">Aggiungi</button></div></div>';
-  return h+importBox()}
+  h+='<div class="card addm"><h3>Aggiungi un pasto</h3>'+(miss.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+miss.map(function(k){return '<button class="ch" data-act="addmeal" data-m="'+k+'">+ '+k+'</button>'}).join('')+'</div>':'')+'<div class="row"><input class="f" id="newmeal" placeholder="Altro pasto (es. Dopocena)" aria-label="Nome del pasto" autocomplete="off"><button class="btn s" data-act="addmeal">Aggiungi</button></div>'+(Object.keys(S.saved).length?'<div class="row" style="margin-top:8px"><button class="btn s" data-act="usesaved">Usa un pasto salvato</button></div>':'')+'</div>';
+  return h+savedBox()+importBox()}
 function prodBox(){var codes=Object.keys(S.products||{});if(!codes.length)return '';return '<details class="mealbox" data-open="prod" style="margin-top:12px"'+(OPEN.prod?' open':'')+'><summary>Prodotti scansionati <span class="mut">('+codes.length+')</span></summary>'+codes.map(function(c){var q=S.products[c];return swr('<div class="row"><span style="flex:1;min-width:0">'+esc(q.label||c)+'<div class="mut">'+esc(c)+', conta come '+esc(q.name)+', '+qty(q.name,q.g)+' a confezione</div></span><button class="btn x dx" data-act="delprod" data-code="'+esc(c)+'" aria-label="Dimentica prodotto">×</button></div>','data-act="delprod" data-code="'+esc(c)+'"')}).join('')+'</details>'}
 function viewSt(){
   var keys=Object.keys(S.stock),k2;for(k2 in S.have)if(keys.indexOf(k2)<0)keys.push(k2);keys.sort();
@@ -545,7 +627,7 @@ function viewHome(){
   return h+lowH+'</div>'+backupBox()}
 function backupBox(){return '<details class="mealbox" data-open="backup" style="margin-top:52px"'+(OPEN.backup?' open':'')+'><summary>Backup e trasferimento dati</summary><p class="mut">I dati restano nel browser di questo dispositivo. Qui puoi copiarli per metterli al sicuro o portarli su un altro dispositivo.</p><div class="row"><button class="btn s" data-act="bkshow">Mostra e copia i miei dati</button></div><textarea id="bkout" readonly rows="3" style="width:100%" aria-label="I tuoi dati"></textarea><p class="mut">Per importare dati da un altro dispositivo, incollali qui:</p><textarea id="bkin" rows="3" style="width:100%" placeholder="Incolla qui i dati" aria-label="Dati da importare"></textarea><div class="row"><button class="btn s" data-act="bkimp">Importa</button></div><p class="mut" id="bkmsg"></p></details>'}
 function render(){
-  renderTabs();
+  relink();renderTabs();
   var v={home:viewHome,plan:viewPlan,st:viewSt,log:viewLog,buy:viewBuy}[tab]();
   hideSug();SWO=null;
   document.getElementById('view').innerHTML=v}
@@ -578,6 +660,12 @@ function openRename(t){pkMode='ren';pkOpen('<h2 style="margin-top:0">Rinomina te
 function openTplMenu(){var t=tplById(cur);if(!t)return;pkMode='tmenu';pkOpen('<h2 style="margin-top:0">'+esc(t.name)+'</h2><div class="pkl"><div class="pki" data-a="rename">Rinomina</div><div class="pki" data-a="dup">Duplica</div><div class="pki danger" data-a="del">Elimina</div></div>')}
 function pkAction(d){var a=d.dataset.a,t=tplById(cur);
   if(a==='switch'){cur=d.dataset.t;pkClose();pendingDel=null;render()}
+  else if(a==='mmup'&&t){moveMeal(t,d.dataset.m,-1);pkClose();save();render()}
+  else if(a==='mmdown'&&t){moveMeal(t,d.dataset.m,1);pkClose();save();render()}
+  else if(a==='mmsave'&&t){openSaveMeal(t,d.dataset.m)}
+  else if(a==='mmdetach'&&t){var mm=d.dataset.m;t.meals[mm]=JSON.parse(JSON.stringify(t.meals[mm]));if(t.link)delete t.link[mm];OPEN[mm]=true;pkClose();save();render()}
+  else if(a==='mmdel'&&t){var md=d.dataset.m;if(!(t.meals[md]||[]).length){delete t.meals[md];pkClose();save();render();return}pkMode='mdc';pkOpen('<h2 style="margin-top:0">Rimuovere “'+esc(md)+'”?</h2><p class="mut">Gli alimenti di questo pasto verranno tolti dal template '+esc(t.name)+'.</p><div class="row"><button class="btn danger" data-act="mdelgo" data-m="'+esc(md)+'">Rimuovi</button></div>')}
+  else if(a==='usesv'&&t){var un=d.dataset.n,us=S.savedSlot[un]||'Pasto';if((us in t.meals)&&t.meals[us].length&&!(t.link&&t.link[us]===un)){pkMode='usec';pkOpen('<h2 style="margin-top:0">Sostituire “'+esc(us)+'”?</h2><p class="mut">Il pasto '+esc(us)+' di '+esc(t.name)+' ha già degli alimenti: verranno sostituiti con “'+esc(un)+'”.</p><div class="row"><button class="btn" data-act="usego" data-n="'+esc(un)+'">Sostituisci</button></div>');return}applySaved(t,un,us);pkClose();save();render()}
   else if(a==='new'){pkClose();newTplObj();save();render();var nt0=tplById(cur);setTimeout(function(){if(nt0)openRename(nt0)},30)}
   else if(a==='dup'&&t){var c=JSON.parse(JSON.stringify(t));c.id=uid();c.name=t.name+' (copia)';S.templates.push(c);cur=c.id;pkClose();save();render()}
   else if(a==='rename'&&t){openRename(t)}
@@ -618,6 +706,8 @@ document.addEventListener('keydown',function(e){
   var el=e.target;if(!el||!el.dataset)return;
   if(el.id==='bqty'){e.preventDefault();var gb=document.querySelector('[data-act=buygo]');if(gb)gb.click();return}
   if(el.id==='rnin'){e.preventDefault();var rb=document.querySelector('[data-act=rngo]');if(rb)rb.click();return}
+  if(el.id==='svin'){e.preventDefault();var sb=document.querySelector('[data-act=msavego]');if(sb)sb.click();return}
+  if(el.id==='svrin'){e.preventDefault();var sb2=document.querySelector('[data-act=svrengo]');if(sb2)sb2.click();return}
   if(el.id==='pks'){e.preventDefault();var fi=document.querySelector('#pkl .pki');var txt=el.value.trim();if(fi)pkChoose(fi.dataset.v);else if(txt)pkChoose(txt);return}
   if((el.id==='nf'||el.id==='scn')&&!el.value.trim()){e.preventDefault();openPick(el);return}
   if(NEXT[el.id]){e.preventDefault();hideSug();var n=NEXT[el.id];if(n.charAt(0)==='@'){var bt=document.querySelector('[data-act="'+n.slice(1)+'"]');if(bt)bt.click()}else{var tg=document.getElementById(n);if(tg){tg.focus();if(tg.select)tg.select()}}return}
@@ -667,12 +757,28 @@ document.addEventListener('click',function(e){
   else if(a==='pkclose'){pkClose();return}
   else if(a==='homeeat'||a==='homeskip'||a==='homeout'){var hk=b.dataset.d,hl=[];Object.keys(mealFoods(hk,m)).forEach(function(f){if(foodState((S.log[hk]||{})[m],f)!=='')return;if(a==='homeeat')hl.push([hk,m,f]);else setFood(hk,m,f,a==='homeout'?'out':'off')});if(hl.length){eatFoods(hl);return}}
   else if(a==='impcopy'){var ip=document.getElementById('impprompt');ip.value=IMPPROMPT;ip.select();try{navigator.clipboard.writeText(IMPPROMPT).then(function(){document.getElementById('impmsg').textContent='Istruzioni copiate negli appunti.'},function(){})}catch(e){}return}
-  else if(a==='impgo'){var pd=parseDay(document.getElementById('impin').value),im=document.getElementById('impmsg');if(!pd.order.length||!pd.order.some(function(k){return pd.meals[k].length})){im.textContent='Non trovo nessun alimento: controlla che il testo abbia il formato richiesto.';return}
-    var nt2={id:uid(),name:pd.name,meals:{},color:PAL[S.templates.length%PAL.length]};
-    pd.order.forEach(function(k){nt2.meals[k]=pd.meals[k].map(function(x){var fk=norm(x.f);if(x.u==='pz')S.units[fk]='pz';S.lastQty[fk]=x.g;return {f:x.f,g:x.g}})});
-    S.templates.push(nt2);cur=nt2.id;OPEN.imp=false}
+  else if(a==='impgo'){var im=document.getElementById('impin'),res=importDiet(im.value),imm=document.getElementById('impmsg');if(!res){imm.textContent='Non trovo nessun alimento: controlla che il testo abbia il formato richiesto.';return}
+    OPEN.imp=false;save();render();pkMode='impok';pkOpen('<h2 style="margin-top:0">Dieta importata</h2><p class="mut" style="margin-top:0">Creati '+res.days+(res.days===1?' giorno':' giorni')+(res.saved?' e '+res.saved+(res.saved===1?' pasto salvato':' pasti salvati'):'')+(res.week?'. Assegnati '+res.week+(res.week===1?' giorno':' giorni')+' della settimana.':'.')+' Controlla i template qui sotto e correggi quello che serve.</p><div class="row"><button class="btn" data-act="pkclose">Ok</button></div>');return}
   else if(a==='buygo'){var bf=b.dataset.f,bs=document.getElementById('bmem'),bq=num(document.getElementById('bqty').value);if(bs)bf=bs.value;if(!bf)return;if(bq>0){S.stock[bf]=(S.stock[bf]||0)+bq;S.lastQty[bf]=bq;delete S.have[bf];delete S.noQty[bf]}else if(!((S.stock[bf]||0)>0.01)){S.have[bf]=1;S.noQty[bf]=1}pkClose()}
   else if(a==='bview'){S.buyExt=b.dataset.v==='1'}
+  else if(a==='msave'&&t){openSaveMeal(t,m);return}
+  else if(a==='msavego'&&t){var svn=(document.getElementById('svin').value||'').trim();if(!svn)return;svn=cap1(svn);if(findSaved(svn)){document.getElementById('svmsg').textContent='Esiste già un pasto salvato con questo nome.';return}if(!(m in t.meals))return;S.saved[svn]=t.meals[m];S.savedSlot[svn]=m;t.link=t.link||{};t.link[m]=svn;OPEN[m]=true;pkClose()}
+  else if(a==='mdetach'&&t){t.meals[m]=JSON.parse(JSON.stringify(t.meals[m]));if(t.link)delete t.link[m];OPEN[m]=true}
+  else if(a==='usesaved'){openUseSaved();return}
+  else if(a==='usego'&&t){var ugn=b.dataset.n;if(S.saved[ugn])applySaved(t,ugn,S.savedSlot[ugn]||'Pasto');pkClose()}
+  else if(a==='svopen'){openSaved(b.dataset.n);return}
+  else if(a==='svren'){var rn0=b.dataset.n;pkMode='svr';pkOpen('<h2 style="margin-top:0">Rinomina pasto</h2><input id="svrin" class="f" style="width:100%" value="'+esc(rn0)+'" aria-label="Nome del pasto" autocomplete="off" enterkeyhint="done"><div class="row"><button class="btn" data-act="svrengo" data-n="'+esc(rn0)+'">Salva</button></div><p class="mut" id="svrmsg" style="margin:0"></p>');var ri0=document.getElementById('svrin');if(ri0){ri0.focus();ri0.select()}return}
+  else if(a==='svrengo'){var on=b.dataset.n,nn=cap1((document.getElementById('svrin').value||'').trim());if(!nn)return;var ex2=findSaved(nn);if(ex2&&ex2!==on){document.getElementById('svrmsg').textContent='Esiste già un pasto con questo nome.';return}if(nn!==on&&S.saved[on]){S.saved[nn]=S.saved[on];delete S.saved[on];S.savedSlot[nn]=S.savedSlot[on];delete S.savedSlot[on];S.templates.forEach(function(x){if(x.link)Object.keys(x.link).forEach(function(k){if(x.link[k]===on)x.link[k]=nn})})}pkClose()}
+  else if(a==='svdel'){var dn0=b.dataset.n;pkMode='svdc';pkOpen('<h2 style="margin-top:0">Eliminare “'+esc(dn0)+'”?</h2><p class="mut">I giorni che lo usano tengono una copia degli alimenti, ma non saranno più collegati tra loro.</p><div class="row"><button class="btn danger" data-act="svdelgo" data-n="'+esc(dn0)+'">Elimina</button></div>');return}
+  else if(a==='svdelgo'){var dn1=b.dataset.n;S.templates.forEach(function(x){if(x.link)Object.keys(x.link).forEach(function(k){if(x.link[k]===dn1){x.meals[k]=JSON.parse(JSON.stringify(x.meals[k]));delete x.link[k]}})});delete S.saved[dn1];delete S.savedSlot[dn1];pkClose()}
+  else if(a==='mmenu'&&t){var mc=b.parentNode,op=mc.classList.toggle('open');b.setAttribute('aria-expanded',String(op));return}
+  else if(a==='mpclose'){closeMPop();return}
+  else if(a==='mpup'&&t){closeMPop();moveMeal(t,m,-1)}
+  else if(a==='mpdown'&&t){closeMPop();moveMeal(t,m,1)}
+  else if(a==='mpsave'&&t){closeMPop();openSaveMeal(t,m);return}
+  else if(a==='mpdetach'&&t){closeMPop();t.meals[m]=JSON.parse(JSON.stringify(t.meals[m]));if(t.link)delete t.link[m];OPEN[m]=true}
+  else if(a==='mpdel'&&t){closeMPop();if(!(t.meals[m]||[]).length){delete t.meals[m]}else{pkMode='mdc';pkOpen('<h2 style="margin-top:0">Rimuovere “'+esc(m)+'”?</h2><p class="mut">Gli alimenti di questo pasto verranno tolti dal template '+esc(t.name)+'.</p><div class="row"><button class="btn danger" data-act="mdelgo" data-m="'+esc(m)+'">Rimuovi</button></div>');return}}
+  else if(a==='mdelgo'&&t){delete t.meals[m];pkClose()}
   else if(a==='tswitch'){openTplSwitch();return}
   else if(a==='tmenu'){openTplMenu();return}
   else if(a==='rngo'){var rn=document.getElementById('rnin');if(t)t.name=(rn.value||'').trim()||'Senza nome';pkClose()}
