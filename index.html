@@ -229,12 +229,13 @@ input,select,textarea{font-size:16px}
 .pastbox[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .mh{flex-wrap:wrap;row-gap:6px}.mh .mname{display:contents}.mh .mname strong{flex:0 0 100%}.mh .tchip{margin-right:auto}
 html,body,*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%}
+.ver{font-size:11px;font-weight:500;color:var(--mut);opacity:.7;letter-spacing:0;margin-left:6px;vertical-align:baseline}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><h1>Spesa e dieta</h1><button id="themebtn" class="ic" type="button" aria-label="Cambia tema"></button></header>
+<header class="top"><h1>Spesa e dieta<span class="ver">v1</span></h1><button id="themebtn" class="ic" type="button" aria-label="Cambia tema"></button></header>
 <nav role="tablist" id="tabs"></nav>
 <section id="view"></section>
 </main>
