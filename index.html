@@ -710,6 +710,7 @@ document.addEventListener('change',function(e){
   if(!t)return;
   if(el.dataset.k==='name'){t.name=el.value||'Senza nome';save();render();return}
   if(el.dataset.m){var r=t.meals[el.dataset.m][+el.dataset.i];if(!r)return;if(el.dataset.k==='f'){r.f=el.value;syncUnit(el)}else{r.g=num(el.value);if(r.f.trim()&&r.g>0)S.lastQty[norm(r.f)]=r.g;if(r.f.trim()){if(r.g>0)delete S.noQty[norm(r.f)];else S.noQty[norm(r.f)]=1}}save()}});
+(function(){var lt=0;document.addEventListener('touchend',function(e){var n=Date.now();if(n-lt<350){var t=e.target&&e.target.closest&&e.target.closest('button,summary,[data-act]');var ed=e.target&&e.target.closest&&e.target.closest('input,textarea,select,label');if(!ed){e.preventDefault();if(t)t.click()}}lt=n},{passive:false});['gesturestart','gesturechange','gestureend'].forEach(function(g){document.addEventListener(g,function(e){e.preventDefault()},{passive:false})})})();
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.open!==undefined)OPEN[d.dataset.open]=d.open},true);
 render();
 var THEME_KEY='spesa-dieta-theme';
