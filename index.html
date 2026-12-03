@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta name="app-version" content="v2.4">
+<meta name="app-version" content="v2.4.3">
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bite"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -396,6 +396,12 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 .addm .addlist{margin-top:16px}
 .addm .addnew .f,.addm .addnew .btn{height:40px;box-sizing:border-box}
 .pki{align-items:center}
+
+#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;pointer-events:none;opacity:0;transition:opacity .45s ease;background:linear-gradient(var(--bg) 18%,transparent)}
+#topfade.on{opacity:1}
+.mh.nxt{animation:nxt 1.6s ease-out}
+@keyframes nxt{0%{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:12px}100%{background:transparent;border-radius:12px}}
+@media (prefers-reduced-motion:reduce){#topfade{display:none}.mh.nxt{animation:none}}
 </style>
 </head>
 <body>
@@ -405,7 +411,7 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 <section id="view"></section>
 </main>
 <div id="scanbox" class="overlay" hidden></div>
-<div id="pick" class="overlay pickov" hidden></div>
+<div id="topfade" aria-hidden="true"></div><div id="pick" class="overlay pickov" hidden></div>
 <script>
 var DATA_CONFIG={"meals":["Colazione","Spuntino","Pranzo","Merenda","Cena"],"days":["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],"days3":["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],"tabs":[["home","Home"],["plan","Piano"],["st","Dispensa"],["log","Diario"],["buy","Spesa"]],"palette":["#e5484d","#f5873b","#e0a800","#3fa66b","#2a9d9f","#3e7cf0","#8a63d2","#d6409f"]};
 var DATA_FOODS={"vegs":["pomodori","zucchine","cetrioli","lattuga","songino","spinaci","bieta","indivia","scarola","cicoria","rucola","radicchio","broccoli","funghi","asparagi","cavoletti di bruxelles","cavolo verza","cavolo","puntarelle","agretti","peperoni","melanzane","finocchi","zucca","fagiolini","cipolla","sedano"],"vegPattern":"^(verdur[ae]|contorno di verdur|insalata|pomodor|passata|zucchin|cetriol|lattug|songin|spinac|biet|indivi|scarol|cicori|rucola|radicchi|broccol|fung|champignon|asparag|cavolett|cavolo|verza|puntarell|agrett|peperon|melanzan|finocch|zucca|fagiolin|cipoll|sedan)","singularToPlural":{"mandorla":"mandorle","noce":"noci","oliva":"olive","carota":"carote","pomodoro":"pomodori","zucchina":"zucchine","cetriolo":"cetrioli","peperone":"peperoni","melanzana":"melanzane","finocchio":"finocchi","fagiolino":"fagiolini","fungo":"funghi","asparago":"asparagi","uovo":"uova","gambero":"gamberi","pisello":"piselli","cece":"ceci","dattero":"datteri","pavesino":"pavesini","biscotto":"biscotti","grissino":"grissini","gnocco":"gnocchi","cereale":"cereali","proteina":"proteine","patata":"patate","lenticchia":"lenticchie","nocciola":"nocciole","arancia":"arance","mandarino":"mandarini","kiwi":"kiwi","albicocca":"albicocche","prugna":"prugne","pesca":"pesche","fetta":"fette","gallette":"gallette","galletta":"gallette","frisella":"friselle","cantuccio":"cantucci","straccetto":"straccetti","spinacio":"spinaci","radicchio":"radicchio","broccolo":"broccoli","cavoletto":"cavoletti di bruxelles","cipolla":"cipolla"}};
@@ -698,8 +704,16 @@ function scrollToNextMeal(){var k=iso(new Date()),ml=mealsOf(k),nm=null;
   for(var i=0;i<ml.length;i++){if(Object.keys(mealFoods(k,ml[i])).length&&mealState(k,ml[i])===''){nm=ml[i];break}}
   if(nm===null)return;
   var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return;
-  var y=el.getBoundingClientRect().top+window.pageYOffset-20,rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(y<40)return;window.scrollTo({top:y,behavior:rm?'auto':'smooth'})}
+  var sa=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0,
+    y=el.getBoundingClientRect().top+window.pageYOffset-(200+sa),rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(y<40)return;if(rm){window.scrollTo(0,y);return}
+  var y0=window.pageYOffset,dist=y-y0,dur=Math.min(2600,1100+Math.abs(dist)*1.0),t0=null,stop=false,fd=document.getElementById('topfade');
+  if(fd)fd.classList.add('on');
+  function ez(t){return t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2}
+  function halt(){stop=true}['touchstart','wheel','keydown'].forEach(function(n){window.addEventListener(n,halt,{once:true,passive:true})});
+  function step(){var ts=performance.now();if(t0===null)t0=ts;if(stop){if(fd)fd.classList.remove('on');return}var p=Math.min(1,(ts-t0)/dur);window.scrollTo(0,y0+dist*ez(p));
+    if(p<1)requestAnimationFrame(step);else{if(fd)fd.classList.remove('on');el.classList.remove('nxt');void el.offsetWidth;el.classList.add('nxt');setTimeout(function(){el.classList.remove('nxt')},1600)}}
+  requestAnimationFrame(step)}
 var XA=null;
 function extraRows(k,m,c){return ((c&&c.extra)||[]).map(function(x,j){var ic=x.st==='eaten'?ICO_OK:x.st==='out'?ICO_OUT:x.st==='off'?ICO_NO:'<span class="ck"></span>';
   var at='data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'"';return swr('<div class="fr xr" data-off="'+(x.st==='off')+'"><button class="xmain" type="button" data-act="xtog" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-pressed="'+(x.st==='eaten')+'">'+ic+'<span class="nm">'+esc(x.f)+'<span class="tag">extra</span></span><span class="qt ed">'+dq(x.f,x.g)+'</span></button><button class="xrm dx" type="button" data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-label="Rimuovi '+esc(x.f)+'">×</button></div>',at).replace('class="sw"','class="sw xrw"')}).join('')}
