@@ -52,8 +52,6 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 .addm .addnew .f,.addm .addnew .btn{height:40px;box-sizing:border-box}
 .pki{align-items:center}
 
-#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;pointer-events:none;opacity:0;transition:opacity .45s ease;background:linear-gradient(var(--bg) 18%,transparent)}
-#topfade.on{opacity:1}
-.mh.nxt{animation:nxt 1.6s ease-out}
-@keyframes nxt{0%{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:12px}100%{background:transparent;border-radius:12px}}
-@media (prefers-reduced-motion:reduce){#topfade{display:none}.mh.nxt{animation:none}}
+#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;pointer-events:none;opacity:0;transition:opacity .35s ease-out;background:linear-gradient(var(--bg) 18%,transparent)}
+#topfade.on{opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){#topfade{display:none}}

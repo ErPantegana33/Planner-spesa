@@ -62,18 +62,18 @@ function viewLog(){
   return h}
 function scrollToNextMeal(){var k=iso(new Date()),ml=mealsOf(k),nm=null;
   for(var i=0;i<ml.length;i++){if(Object.keys(mealFoods(k,ml[i])).length&&mealState(k,ml[i])===''){nm=ml[i];break}}
-  if(nm===null)return;
-  var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return;
+  if(nm===null)return false;
+  var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return false;
   var sa=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0,
     y=el.getBoundingClientRect().top+window.pageYOffset-(200+sa),rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(y<40)return;if(rm){window.scrollTo(0,y);return}
-  var y0=window.pageYOffset,dist=y-y0,dur=Math.min(2600,1100+Math.abs(dist)*1.0),t0=null,stop=false,fd=document.getElementById('topfade');
+  if(y<40)return false;if(rm){window.scrollTo(0,y);return true}
+  var y0=window.pageYOffset,dist=y-y0,dur=Math.min(1000,420+Math.abs(dist)*0.35),t0=null,stop=false,fd=document.getElementById('topfade');
   if(fd)fd.classList.add('on');
-  function ez(t){return t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2}
+  function ez(t){return 1-Math.pow(1-t,4)}
   function halt(){stop=true}['touchstart','wheel','keydown'].forEach(function(n){window.addEventListener(n,halt,{once:true,passive:true})});
   function step(){var ts=performance.now();if(t0===null)t0=ts;if(stop){if(fd)fd.classList.remove('on');return}var p=Math.min(1,(ts-t0)/dur);window.scrollTo(0,y0+dist*ez(p));
-    if(p<1)requestAnimationFrame(step);else{if(fd)fd.classList.remove('on');el.classList.remove('nxt');void el.offsetWidth;el.classList.add('nxt');setTimeout(function(){el.classList.remove('nxt')},1600)}}
-  requestAnimationFrame(step)}
+    if(p<1)requestAnimationFrame(step);else if(fd)fd.classList.remove('on')}
+  requestAnimationFrame(step);return true}
 var XA=null;
 function extraRows(k,m,c){return ((c&&c.extra)||[]).map(function(x,j){var ic=x.st==='eaten'?ICO_OK:x.st==='out'?ICO_OUT:x.st==='off'?ICO_NO:'<span class="ck"></span>';
   var at='data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'"';return swr('<div class="fr xr" data-off="'+(x.st==='off')+'"><button class="xmain" type="button" data-act="xtog" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-pressed="'+(x.st==='eaten')+'">'+ic+'<span class="nm">'+esc(x.f)+'<span class="tag">extra</span></span><span class="qt ed">'+dq(x.f,x.g)+'</span></button><button class="xrm dx" type="button" data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-label="Rimuovi '+esc(x.f)+'">×</button></div>',at).replace('class="sw"','class="sw xrw"')}).join('')}

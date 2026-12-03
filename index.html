@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta name="app-version" content="v2.4.3">
+<meta name="app-version" content="v2.4.5">
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bite"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -397,11 +397,9 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 .addm .addnew .f,.addm .addnew .btn{height:40px;box-sizing:border-box}
 .pki{align-items:center}
 
-#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;pointer-events:none;opacity:0;transition:opacity .45s ease;background:linear-gradient(var(--bg) 18%,transparent)}
-#topfade.on{opacity:1}
-.mh.nxt{animation:nxt 1.6s ease-out}
-@keyframes nxt{0%{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:12px}100%{background:transparent;border-radius:12px}}
-@media (prefers-reduced-motion:reduce){#topfade{display:none}.mh.nxt{animation:none}}
+#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;pointer-events:none;opacity:0;transition:opacity .35s ease-out;background:linear-gradient(var(--bg) 18%,transparent)}
+#topfade.on{opacity:1;transition:none}
+@media (prefers-reduced-motion:reduce){#topfade{display:none}}
 </style>
 </head>
 <body>
@@ -702,18 +700,18 @@ function viewLog(){
   return h}
 function scrollToNextMeal(){var k=iso(new Date()),ml=mealsOf(k),nm=null;
   for(var i=0;i<ml.length;i++){if(Object.keys(mealFoods(k,ml[i])).length&&mealState(k,ml[i])===''){nm=ml[i];break}}
-  if(nm===null)return;
-  var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return;
+  if(nm===null)return false;
+  var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return false;
   var sa=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0,
     y=el.getBoundingClientRect().top+window.pageYOffset-(200+sa),rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(y<40)return;if(rm){window.scrollTo(0,y);return}
-  var y0=window.pageYOffset,dist=y-y0,dur=Math.min(2600,1100+Math.abs(dist)*1.0),t0=null,stop=false,fd=document.getElementById('topfade');
+  if(y<40)return false;if(rm){window.scrollTo(0,y);return true}
+  var y0=window.pageYOffset,dist=y-y0,dur=Math.min(1000,420+Math.abs(dist)*0.35),t0=null,stop=false,fd=document.getElementById('topfade');
   if(fd)fd.classList.add('on');
-  function ez(t){return t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2}
+  function ez(t){return 1-Math.pow(1-t,4)}
   function halt(){stop=true}['touchstart','wheel','keydown'].forEach(function(n){window.addEventListener(n,halt,{once:true,passive:true})});
   function step(){var ts=performance.now();if(t0===null)t0=ts;if(stop){if(fd)fd.classList.remove('on');return}var p=Math.min(1,(ts-t0)/dur);window.scrollTo(0,y0+dist*ez(p));
-    if(p<1)requestAnimationFrame(step);else{if(fd)fd.classList.remove('on');el.classList.remove('nxt');void el.offsetWidth;el.classList.add('nxt');setTimeout(function(){el.classList.remove('nxt')},1600)}}
-  requestAnimationFrame(step)}
+    if(p<1)requestAnimationFrame(step);else if(fd)fd.classList.remove('on')}
+  requestAnimationFrame(step);return true}
 var XA=null;
 function extraRows(k,m,c){return ((c&&c.extra)||[]).map(function(x,j){var ic=x.st==='eaten'?ICO_OK:x.st==='out'?ICO_OUT:x.st==='off'?ICO_NO:'<span class="ck"></span>';
   var at='data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'"';return swr('<div class="fr xr" data-off="'+(x.st==='off')+'"><button class="xmain" type="button" data-act="xtog" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-pressed="'+(x.st==='eaten')+'">'+ic+'<span class="nm">'+esc(x.f)+'<span class="tag">extra</span></span><span class="qt ed">'+dq(x.f,x.g)+'</span></button><button class="xrm dx" type="button" data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-label="Rimuovi '+esc(x.f)+'">×</button></div>',at).replace('class="sw"','class="sw xrw"')}).join('')}
@@ -1105,7 +1103,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('click',function(e){
   var qe=e.target.closest('.qt.ed');if(qe){var qb=qe.closest('button[data-d]');if(qb){e.stopPropagation();openQtyEdit(qb.dataset.d,qb.dataset.m,qb.dataset.f?norm(qb.dataset.f):extrasOf(qb.dataset.d,qb.dataset.m)[+qb.dataset.j].f,qb.dataset.j!=null?+qb.dataset.j:null);return}}
   var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tab){hideToast();tab=b.dataset.tab;pendingDel=null;render();var vv=document.getElementById('view');vv.classList.remove('enter');void vv.offsetWidth;vv.classList.add('enter');window.scrollTo(0,0);if(tab==='log')setTimeout(scrollToNextMeal,380);return}
+  if(b.dataset.tab){hideToast();tab=b.dataset.tab;pendingDel=null;render();var vv=document.getElementById('view');vv.classList.remove('enter');window.scrollTo(0,0);if(tab==='log'&&scrollToNextMeal())return;void vv.offsetWidth;vv.classList.add('enter');return}
   var a=b.dataset.act,t=tplById(cur),m=b.dataset.m,i=+b.dataset.i;
   if(DELMSG[a]&&!b.dataset.rmd){var rw=b.closest('.sw');if(rw&&(b.classList.contains('swb')||a==='delrow'||a==='delstock'||a==='delprod')){if(!rw.classList.contains('rm'))rmRow(rw,b);return}}
   var snap=DELMSG[a]?JSON.stringify(S):null;if(a!=='undo'&&!DELMSG[a])hideToast();
