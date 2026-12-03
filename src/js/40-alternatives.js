@@ -1,7 +1,7 @@
 function altEdRow(r,e,i){var n=r.alt.opts.length,s=r.alt.sel||0,at='data-m="'+e+'" data-i="'+i+'"';
   return swr('<div class="row"><button class="altb" type="button" data-act="altopen" '+at+'><span class="nm">'+altLab(r.alt.opts[s])+'</span>'+(n>1?'<span class="altn">⇄ '+(s+1)+'/'+n+'</span>':'')+'</button><button class="btn x dx" data-act="delrow" '+at+' aria-label="Rimuovi">×</button></div>','data-act="delrow" '+at,false,n>1?'data-act="swap" '+at:'')}
 function frBtn(k,m,f,q,c){var fs=foodState(c,f),ic=fs==='eaten'?ICO_OK:fs==='out'?ICO_OUT:fs==='off'?ICO_NO:'<span class="ck"></span>';
-  return '<button class="fr" data-act="food" data-d="'+k+'" data-m="'+esc(m)+'" data-f="'+esc(f)+'" aria-pressed="'+(fs==='eaten')+'" data-off="'+(fs==='off')+'" data-out="'+(fs==='out')+'">'+ic+'<span class="nm">'+esc(f)+(isGroup(f)?'<span class="tag">gruppo</span>':'')+'</span><span class="qt ed'+((c&&c.qty&&has(c.qty,f))?' mod':'')+'">'+dq(f,q)+'</span></button>'}
+  return '<button class="fr" data-act="food" data-d="'+k+'" data-m="'+esc(m)+'" data-f="'+esc(f)+'" aria-pressed="'+(fs==='eaten')+'" data-off="'+(fs==='off')+'" data-out="'+(fs==='out')+'">'+ic+'<span class="nm">'+esc(f)+(isGroup(f)?'<span class="tag">gruppo</span>':'')+'</span>'+(function(){var md=c&&c.qty&&has(c.qty,f),o=md?(mealFoods(k,m,true)[f]||0):0;return md?'<span class="qt ed qnew">'+(q>0?fmt(q):'0')+ulab(unitOf(f))+'</span><span class="qt ed old">'+dq(f,o)+'</span>':'<span class="qt ed">'+dq(f,q)+'</span>'})()+'</button>'}
 function dayRows(k,m,c,foods){var seen={},h='';
   resRows(k,m).forEach(function(x){
     if(x.r.alt&&x.r.alt.opts.length>1){var n=x.r.alt.opts.length,at='data-d="'+k+'" data-m="'+esc(m)+'" data-i="'+x.i+'"';

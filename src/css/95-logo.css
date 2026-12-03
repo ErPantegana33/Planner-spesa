@@ -60,3 +60,7 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;margin:-20px -16px 0;padding:24px 16px 18px;background:none}
 .top::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 24px);bottom:-46px;pointer-events:none;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);-webkit-mask-image:linear-gradient(#000 0,rgba(0,0,0,.95) 14%,rgba(0,0,0,.85) 27%,rgba(0,0,0,.68) 40%,rgba(0,0,0,.5) 53%,rgba(0,0,0,.34) 66%,rgba(0,0,0,.2) 78%,rgba(0,0,0,.09) 89%,transparent);mask-image:linear-gradient(#000 0,rgba(0,0,0,.95) 14%,rgba(0,0,0,.85) 27%,rgba(0,0,0,.68) 40%,rgba(0,0,0,.5) 53%,rgba(0,0,0,.34) 66%,rgba(0,0,0,.2) 78%,rgba(0,0,0,.09) 89%,transparent)}
+
+.fr .qt.ed.qnew{padding:5px 0;margin-right:-4px;background:none;color:#5fb67f;font-size:16px;font-weight:500}
+.fr .qt.ed.qnew:active{background:none;opacity:.7}
+.fr .qt.ed.old{text-decoration:line-through;text-decoration-thickness:2px;color:var(--ink)}
