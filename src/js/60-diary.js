@@ -60,7 +60,7 @@ function viewLog(){
   for(i=1;i<=7;i++)h+=logDay(-i);
   h+='</details>';
   return h}
-function scrollToNextMeal(){var k=iso(new Date()),ml=mealsOf(k),nm=null;
+function scrollToNextMeal(){if(!autoScrOn())return false;var k=iso(new Date()),ml=mealsOf(k),nm=null;
   for(var i=0;i<ml.length;i++){if(Object.keys(mealFoods(k,ml[i])).length&&mealState(k,ml[i])===''){nm=ml[i];break}}
   if(nm===null)return false;
   var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return false;

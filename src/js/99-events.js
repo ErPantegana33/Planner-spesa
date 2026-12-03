@@ -74,6 +74,7 @@ document.addEventListener('click',function(e){
   else if(a==='cleannames'){var cn=cleanNames();render();toast(cn?'Nomi uniti: '+cn+(cn===1?' modifica':' modifiche'):'Nessun nome da unire')}
   else if(a==='setopen'){pkMode='set';pkOpen(settingsHtml());return}
   else if(a==='setclose'){pkClose();return}
+  else if(a==='autoscr'){S.autoScroll=!autoScrOn();save();b.setAttribute('aria-checked',autoScrOn());return}
   else if(a==='bktog'){var bx=document.getElementById('bkbox');bx.hidden=!bx.hidden;if(!bx.hidden)document.getElementById('bkin').focus();return}
   else if(a==='theme'){var tv=b.dataset.v;if(tv==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem(THEME_KEY)}catch(e){}}else{document.documentElement.setAttribute('data-theme',tv);try{localStorage.setItem(THEME_KEY,tv)}catch(e){}}[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});return}
   else if(a==='bkfile'){S.lastBackup=Date.now();save();var bm3=document.getElementById('bkmsg'),dd=iso(new Date());try{var bl=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(bl),an=document.createElement('a');an.href=u;an.download='bite-backup-'+dd+'.json';document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);bm3.textContent='File di backup creato.'}catch(e){bm3.textContent='Impossibile creare il file: usa “Copia i miei dati”.'}return}

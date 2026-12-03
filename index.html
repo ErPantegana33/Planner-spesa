@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta name="app-version" content="v2.4.5">
+<meta name="app-version" content="v2.4.15">
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bite"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -397,9 +397,14 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 .addm .addnew .f,.addm .addnew .btn{height:40px;box-sizing:border-box}
 .pki{align-items:center}
 
-#topfade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;pointer-events:none;opacity:0;transition:opacity .35s ease-out;background:linear-gradient(var(--bg) 18%,transparent)}
-#topfade.on{opacity:1;transition:none}
-@media (prefers-reduced-motion:reduce){#topfade{display:none}}
+
+.tgl{margin-left:auto;flex:none;width:46px;height:28px;border-radius:999px;background:var(--bd);position:relative;transition:background .25s}
+.tgl i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.srow[aria-checked="true"] .tgl{background:#1f9d68}
+.srow[aria-checked="true"] .tgl i{transform:translateX(18px)}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;margin:-20px -16px 0;padding:24px 16px 18px;background:none}
+.top::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px) - 24px);bottom:-46px;pointer-events:none;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px);-webkit-mask-image:linear-gradient(#000 0,rgba(0,0,0,.95) 14%,rgba(0,0,0,.85) 27%,rgba(0,0,0,.68) 40%,rgba(0,0,0,.5) 53%,rgba(0,0,0,.34) 66%,rgba(0,0,0,.2) 78%,rgba(0,0,0,.09) 89%,transparent);mask-image:linear-gradient(#000 0,rgba(0,0,0,.95) 14%,rgba(0,0,0,.85) 27%,rgba(0,0,0,.68) 40%,rgba(0,0,0,.5) 53%,rgba(0,0,0,.34) 66%,rgba(0,0,0,.2) 78%,rgba(0,0,0,.09) 89%,transparent)}
 </style>
 </head>
 <body>
@@ -409,7 +414,7 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 <section id="view"></section>
 </main>
 <div id="scanbox" class="overlay" hidden></div>
-<div id="topfade" aria-hidden="true"></div><div id="pick" class="overlay pickov" hidden></div>
+<div id="pick" class="overlay pickov" hidden></div>
 <script>
 var DATA_CONFIG={"meals":["Colazione","Spuntino","Pranzo","Merenda","Cena"],"days":["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],"days3":["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],"tabs":[["home","Home"],["plan","Piano"],["st","Dispensa"],["log","Diario"],["buy","Spesa"]],"palette":["#e5484d","#f5873b","#e0a800","#3fa66b","#2a9d9f","#3e7cf0","#8a63d2","#d6409f"]};
 var DATA_FOODS={"vegs":["pomodori","zucchine","cetrioli","lattuga","songino","spinaci","bieta","indivia","scarola","cicoria","rucola","radicchio","broccoli","funghi","asparagi","cavoletti di bruxelles","cavolo verza","cavolo","puntarelle","agretti","peperoni","melanzane","finocchi","zucca","fagiolini","cipolla","sedano"],"vegPattern":"^(verdur[ae]|contorno di verdur|insalata|pomodor|passata|zucchin|cetriol|lattug|songin|spinac|biet|indivi|scarol|cicori|rucola|radicchi|broccol|fung|champignon|asparag|cavolett|cavolo|verza|puntarell|agrett|peperon|melanzan|finocch|zucca|fagiolin|cipoll|sedan)","singularToPlural":{"mandorla":"mandorle","noce":"noci","oliva":"olive","carota":"carote","pomodoro":"pomodori","zucchina":"zucchine","cetriolo":"cetrioli","peperone":"peperoni","melanzana":"melanzane","finocchio":"finocchi","fagiolino":"fagiolini","fungo":"funghi","asparago":"asparagi","uovo":"uova","gambero":"gamberi","pisello":"piselli","cece":"ceci","dattero":"datteri","pavesino":"pavesini","biscotto":"biscotti","grissino":"grissini","gnocco":"gnocchi","cereale":"cereali","proteina":"proteine","patata":"patate","lenticchia":"lenticchie","nocciola":"nocciole","arancia":"arance","mandarino":"mandarini","kiwi":"kiwi","albicocca":"albicocche","prugna":"prugne","pesca":"pesche","fetta":"fette","gallette":"gallette","galletta":"gallette","frisella":"friselle","cantuccio":"cantucci","straccetto":"straccetti","spinacio":"spinaci","radicchio":"radicchio","broccolo":"broccoli","cavoletto":"cavoletti di bruxelles","cipolla":"cipolla"}};
@@ -698,7 +703,7 @@ function viewLog(){
   for(i=1;i<=7;i++)h+=logDay(-i);
   h+='</details>';
   return h}
-function scrollToNextMeal(){var k=iso(new Date()),ml=mealsOf(k),nm=null;
+function scrollToNextMeal(){if(!autoScrOn())return false;var k=iso(new Date()),ml=mealsOf(k),nm=null;
   for(var i=0;i<ml.length;i++){if(Object.keys(mealFoods(k,ml[i])).length&&mealState(k,ml[i])===''){nm=ml[i];break}}
   if(nm===null)return false;
   var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return false;
@@ -987,12 +992,14 @@ function viewHome(){
   h+='<div class="card"><h3>Dispensa</h3><p class="stat">'+(keys.length+Object.keys(S.have).filter(function(x){return !(S.stock[x]>0.01)}).length)+'</p><p class="mut" style="margin:0">alimenti in casa, '+sumStr(sm)+' in tutto</p></div>';
   return h+lowH+'</div>'+backupNote()}
 function backupNote(){var a=backupAge();if(a!==null&&a<14)return '';return '<p class="mut" style="color:var(--warn);margin-top:40px">'+(a===null?'Non hai mai fatto un backup.':'Ultimo backup: '+a+' giorni fa.')+' I dati sono solo su questo dispositivo: <button class="lnk" type="button" data-act="setopen">apri le impostazioni</button> e salvali.</p>'}
-var SIC={'save':'<path d="M6 3h12v18l-6-4-6 4z"/>','scale':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','file': '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', 'copy': '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', 'rest': '<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>', 'merge': '<path d="M6 4v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v3M18 4v5M6 20v-3"/>', 'trash': '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
-function srow(act,ic,lab,sub,cls,extra){return '<button class="srow'+(cls?' '+cls:'')+'" type="button" data-act="'+act+'"'+(extra||'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SIC[ic]+'</svg><span class="stx"><span class="stl">'+lab+'</span>'+(sub?'<span class="sts">'+sub+'</span>':'')+'</span></button>'}
+var SIC={'down':'<path d="M6 7l6 6 6-6M6 13l6 6 6-6"/>','save':'<path d="M6 3h12v18l-6-4-6 4z"/>','scale':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','file': '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', 'copy': '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', 'rest': '<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>', 'merge': '<path d="M6 4v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v3M18 4v5M6 20v-3"/>', 'trash': '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+function srow(act,ic,lab,sub,cls,extra){return '<button class="srow'+(cls?' '+cls:'')+'" type="button" data-act="'+act+'"'+(extra||'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SIC[ic]+'</svg><span class="stx"><span class="stl">'+lab+'</span>'+(sub?'<span class="sts">'+sub+'</span>':'')+'</span>'+(cls==='tglrow'?'<span class="tgl"><i></i></span>':'')+'</button>'}
+function autoScrOn(){return S.autoScroll!==false}
 function settingsHtml(){var t=localStorage.getItem(THEME_KEY),cur=(t==='dark'||t==='light')?t:'auto';
   function sb(v,l){return '<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+l+'</button>'}
   return '<h2 class="sh">Impostazioni</h2>'+
   '<div class="sg">Aspetto</div><div class="sc"><div class="seg">'+sb('auto','Auto')+sb('light','Chiaro')+sb('dark','Scuro')+'</div></div>'+
+  '<div class="sg">Diario</div><div class="sc">'+srow('autoscr','down','Scorri al prossimo pasto','Il Diario si apre sul pasto da fare','tglrow',' role="switch" aria-checked="'+autoScrOn()+'"')+'</div>'+
   '<div class="sg">Dati <span>ultimo backup: '+backupLabel()+'</span></div><div class="sc">'+
     srow('bkfile','file','Scarica file di backup','Salva tutto in un file .json')+
     srow('bkshow','copy','Copia i miei dati','Per portarli su un altro dispositivo')+
@@ -1122,6 +1129,7 @@ document.addEventListener('click',function(e){
   else if(a==='cleannames'){var cn=cleanNames();render();toast(cn?'Nomi uniti: '+cn+(cn===1?' modifica':' modifiche'):'Nessun nome da unire')}
   else if(a==='setopen'){pkMode='set';pkOpen(settingsHtml());return}
   else if(a==='setclose'){pkClose();return}
+  else if(a==='autoscr'){S.autoScroll=!autoScrOn();save();b.setAttribute('aria-checked',autoScrOn());return}
   else if(a==='bktog'){var bx=document.getElementById('bkbox');bx.hidden=!bx.hidden;if(!bx.hidden)document.getElementById('bkin').focus();return}
   else if(a==='theme'){var tv=b.dataset.v;if(tv==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem(THEME_KEY)}catch(e){}}else{document.documentElement.setAttribute('data-theme',tv);try{localStorage.setItem(THEME_KEY,tv)}catch(e){}}[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});return}
   else if(a==='bkfile'){S.lastBackup=Date.now();save();var bm3=document.getElementById('bkmsg'),dd=iso(new Date());try{var bl=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(bl),an=document.createElement('a');an.href=u;an.download='bite-backup-'+dd+'.json';document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);bm3.textContent='File di backup creato.'}catch(e){bm3.textContent='Impossibile creare il file: usa “Copia i miei dati”.'}return}
