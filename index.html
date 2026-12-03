@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta name="app-version" content="v2.3.4">
+<meta name="app-version" content="v2.3.5">
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bite"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -395,6 +395,7 @@ h1 .logo{display:inline-block;vertical-align:-3px;height:28px;width:auto;margin-
 .addm .addnew .f{flex:1;min-width:0}
 .addm .addlist{margin-top:16px}
 .addm .addnew .f,.addm .addnew .btn{height:40px;box-sizing:border-box}
+.pki{align-items:center}
 </style>
 </head>
 <body>
@@ -651,7 +652,8 @@ var EQ=[];
 function eatFoods(list){list.forEach(function(p){var need=mealFoods(p[0],p[1])[p[2]]||0;if(needsChoice(p[2],need))EQ.push(p);else setFood(p[0],p[1],p[2],'eaten')});save();render();nextEat()}
 function nextEat(){if(EQ.length)openEat(EQ[0])}
 function openEat(p){var m=p[1],f=p[2],need=mealFoods(p[0],m)[f]||0,ms=groupMembersIn(f),lp=S.lastPick&&S.lastPick[f],first=(lp&&ms.indexOf(lp)>=0)?lp:ms.slice().sort(function(a,b){return S.stock[b]-S.stock[a]})[0];
-  pkMode='eat';pkOpen('<h2 style="margin-top:0">Cosa hai mangiato?</h2><p class="mut" style="margin-top:0">'+esc(cap(f))+', '+qty(f,need)+' ('+esc(m.toLowerCase())+')</p>'+ms.map(function(x){return '<div class="row"><span style="flex:1;min-width:0">'+esc(x)+'<div class="mut">in casa '+qty(x,S.stock[x])+'</div></span><input class="g" type="text" inputmode="decimal" data-em="'+esc(x)+'" value="'+(x===first?fmt(Math.min(need,S.stock[x])):'')+'" placeholder="0" aria-label="Quantità di '+esc(x)+'" autocomplete="off"><span class="mut ul">'+ulab(unitOf(f))+'</span></div>'}).join('')+'<div class="row"><button class="btn" data-act="eatgo">Conferma</button></div>')}
+  ms.sort(function(a,b){return (b===first)-(a===first)||S.stock[b]-S.stock[a]});
+  pkMode='eat';pkOpen('<h2 style="margin-top:0">Cosa hai mangiato?</h2><p class="mut" style="margin-top:0">'+esc(cap(f))+', '+qty(f,need)+' ('+esc(m.toLowerCase())+')</p><div class="pkl">'+ms.map(function(x){return '<div class="pki" data-a="eatpick" data-v="'+esc(x)+'"><span>'+esc(x)+'</span><span class="mut">'+qty(x,S.stock[x])+'</span></div>'}).join('')+'</div>')}
 function toggleFood(k,m,f){var s=foodState((S.log[k]||{})[m],f),fut=k>iso(new Date()),nx=fut?(s===''?'out':s==='out'?'off':''):(s===''?'eaten':s==='eaten'?'out':s==='out'?'off':'');if(nx==='eaten'){eatFoods([[k,m,f]]);return true}setFood(k,m,f,nx);return false}
 function setMeal(k,m,st){var same=mealState(k,m)===st,tgt=st==='skipped'?'off':st==='out'?'out':'eaten',list=[];
   if(tgt==='eaten'&&!same&&k>iso(new Date()))return list;
@@ -993,6 +995,7 @@ function syncUnit(el){afterFood(el)}
 function findRow(m,i,k){var l=document.querySelectorAll('#view input[data-k]');for(var x=0;x<l.length;x++){if(l[x].dataset.m===m&&l[x].dataset.i===String(i)&&l[x].dataset.k===k)return l[x]}return null}
 function pkAction(d){var a=d.dataset.a,t=tplById(cur);
   if(a==='xpick'){var xv=norm(d.dataset.v),xs=XA;pkClose();if(xs&&xv){var xm=mealState(xs.k,xs.m);addExtra(xs.k,xs.m,xv,defGrams(xv),xm==='eaten'?'eaten':xm==='out'?'out':xm==='skipped'?'off':'');OPEN['log'+xs.k]=true;render()}XA=null;return}
+  if(a==='eatpick'){var p0=EQ.shift(),ev=d.dataset.v;pkMode='';pkClose();if(p0&&ev){var nd=mealFoods(p0[0],p0[1])[p0[2]]||0,so={};so[ev]=nd;setFood(p0[0],p0[1],p0[2],'eaten',so);S.lastPick[p0[2]]=ev;save();render();nextEat()}return}
   if(a==='switch'){cur=d.dataset.t;pkClose();pendingDel=null;render()}
   else if(a==='mmup'&&t){moveMeal(t,d.dataset.m,-1);pkClose();save();render()}
   else if(a==='mmdown'&&t){moveMeal(t,d.dataset.m,1);pkClose();save();render()}
