@@ -1,0 +1,11 @@
+var KEY='spesa-dieta-v1';
+var MEALS=DATA_CONFIG.meals;
+var DAYS=DATA_CONFIG.days;
+var TABS=DATA_CONFIG.tabs;
+var tab='home',cur=null,S=null,OPEN={},pendingDel=null,pendingImp=false,pendingMeal=null,sugInput=null,FORCE=false,pkMode='',pkTarget=null,SW=null,SWO=null,calMonth=null;
+var DAYS3=DATA_CONFIG.days3;
+var ACA=' autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" readonly';
+var PAL=DATA_CONFIG.palette;
+var NOCAM='Non riesco a usare la fotocamera. Apri la pagina direttamente nel browser e consenti la fotocamera, oppure scrivi il codice qui sotto.';
+var NEXT={nf:'ng',ng:'@buy',scb:'scn',scn:'scg',scg:'scp',scp:'@addscan',mancode:'@mancode'};
+var THEME_KEY='spesa-dieta-theme';

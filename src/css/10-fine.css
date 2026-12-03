@@ -1,0 +1,8 @@
+/* fine */
+input,select{height:38px;padding:0 11px;border-radius:10px;font-size:15px}
+.btn{height:40px;padding:0 16px;border-radius:12px;font-size:14px}
+.btn.s,.btn.sq{height:38px}
+.btn.sq{width:38px;padding:0}
+.fr{min-height:42px}
+.un{height:38px;width:44px;min-width:44px;border-radius:10px}
+.ch{padding:6px 12px}

@@ -1,0 +1,7 @@
+/* v1.8 */
+.overlay{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
+.sheet{max-height:100%}
+.sheet.tall{display:flex;flex-direction:column;height:min(560px,calc(100% - 16px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.sheet.tall input,.sheet.tall select{flex:none;height:auto}
+.sheet.cap{max-height:min(560px,calc(100% - 16px))}
+.sheet.tall .pkl{flex:1;min-height:0;max-height:none;margin-bottom:0;-webkit-overflow-scrolling:touch}

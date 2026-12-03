@@ -1,0 +1,59 @@
+{
+ "meals": [
+  "Colazione",
+  "Spuntino",
+  "Pranzo",
+  "Merenda",
+  "Cena"
+ ],
+ "days": [
+  "Lunedì",
+  "Martedì",
+  "Mercoledì",
+  "Giovedì",
+  "Venerdì",
+  "Sabato",
+  "Domenica"
+ ],
+ "days3": [
+  "Lun",
+  "Mar",
+  "Mer",
+  "Gio",
+  "Ven",
+  "Sab",
+  "Dom"
+ ],
+ "tabs": [
+  [
+   "home",
+   "Home"
+  ],
+  [
+   "plan",
+   "Piano"
+  ],
+  [
+   "st",
+   "Dispensa"
+  ],
+  [
+   "log",
+   "Diario"
+  ],
+  [
+   "buy",
+   "Spesa"
+  ]
+ ],
+ "palette": [
+  "#e5484d",
+  "#f5873b",
+  "#e0a800",
+  "#3fa66b",
+  "#2a9d9f",
+  "#3e7cf0",
+  "#8a63d2",
+  "#d6409f"
+ ]
+}

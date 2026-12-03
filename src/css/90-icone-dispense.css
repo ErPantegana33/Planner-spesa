@@ -1,0 +1,12 @@
+/* v1.8 icone e viaggio */
+.tg.ico{width:40px;padding:0;display:inline-grid;place-items:center}
+.tg.ico svg{width:19px;height:19px}
+.thi{vertical-align:middle}
+.pkx{margin-left:6px;padding:0 6px;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
+.card.trip{border-color:var(--ac)}
+.card.trip.over{border-color:var(--warn)}
+.tic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.card.trip.over .tic{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:13px;margin:0 0 8px}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,12 @@
+/* extra fine */
+input,select{height:32px;padding:0 10px;border-radius:9px;font-size:15px}
+.un{height:32px;width:40px;min-width:40px;border-radius:9px}
+.fr{min-height:40px}
+.mact{margin:12px 0}
+.mact .btn,.mact .btn.s{height:32px;padding:0 12px;font-size:13px;border-radius:10px}
+.mact .btn.ib,.ib{width:32px;height:32px;padding:0}
+.ib svg{width:15px;height:15px}
+.btn.x{height:32px;padding:0 8px}
+.ic[data-act="tmenu"],.ic{background:none!important;border:0!important;box-shadow:none!important;width:36px;height:36px}
+input,select,textarea{font-size:16px}
+.seg{margin-bottom:26px}

@@ -1,0 +1,44 @@
+{
+ "categories": [
+  {
+   "name": "Frutta",
+   "pattern": "^(pera|uva|cachi|castagne|arancia|mandarin|kiwi|albicocch|prugn|pesch|melone|mirtill|frutti di bosco|banana|mela$|datteri|uvetta|mousse|barretta di frutta)"
+  },
+  {
+   "name": "Dolci e spalmabili",
+   "pattern": "^(cioccolato|crema novi|marmellata|miele)"
+  },
+  {
+   "name": "Grassi e frutta secca",
+   "pattern": "^(olio|burro|panna|maionese|sottiletta|olive|noci|mandorl|nocciol|pistacch|anacard|pinoli|cocco|cacao|chips|crema di nocc|crema di pist)"
+  },
+  {
+   "name": "Pane, cereali e snack",
+   "pattern": "^(crema di riso|pane|cereali|gallette|pavesini|biscott|cantucc|grissini|cracker|piadina|pinsa|puccia|friselle|fette|barretta al)"
+  },
+  {
+   "name": "Latticini e proteine",
+   "pattern": "^(yogurt|quark|ricotta|formaggio|mozzarella|parmigiano|pecorino|fiocchi|latte|proteine|albume|uov)"
+  },
+  {
+   "name": "Legumi",
+   "pattern": "^(ceci|lenticch|fagioli|piselli|barbabiet)"
+  },
+  {
+   "name": "Verdure",
+   "pattern": "^(carote|verdur|insalata|pomodor|passata|zucchin|cetriol|lattug|songin|spinac|biet|indivi|scarol|cicori|rucola|radicchi|broccol|funghi|asparag|cavolett|cavolo|verza|puntarell|agrett|peperon|melanzan|finocch|zucca|fagiolin|cipoll|sedan)"
+  },
+  {
+   "name": "Pesce",
+   "pattern": "(tonno|salmone|sgombro|merluzzo|nasello|platessa|orata|spigola|gamberi|calamari|totani|pesce spada|verdesca|simmenthal)"
+  },
+  {
+   "name": "Carne e salumi",
+   "pattern": "(pollo|tacchino|vitello|bovino|maiale|suino|lonza|arista|prosciutto|bresaola|speck|mortadella|macinato|salsicce|spezzatino|straccetti|fettine|saltimbocco|fesa)"
+  },
+  {
+   "name": "Carboidrati dei pasti",
+   "pattern": "^(riso|patate|gnocchi|pasta|farro|cous|quinoa|farina|polenta|purè|pangrattato)"
+  }
+ ]
+}
