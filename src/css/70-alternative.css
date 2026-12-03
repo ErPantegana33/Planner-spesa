@@ -14,3 +14,8 @@
 .qsb{min-width:22px;height:22px;border-radius:11px;border:1.5px solid var(--bd);display:grid;place-items:center;font-size:12px;font-weight:700}
 .qsi.on .qsb{background:var(--ac);border-color:var(--ac);color:#fff}
 #toast button{white-space:nowrap}
+
+.altc .dots{display:flex;align-items:center;gap:6px}
+.altc .dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.4;transition:background .25s,opacity .25s,transform .25s}
+.altc .dots i.on{background:#1f9d68;opacity:1;transform:scale(1.15)}
+.altc .altx{margin-left:auto;font-size:12px;color:var(--mut)}

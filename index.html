@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta name="app-version" content="v2.3.3">
+<meta name="app-version" content="v2.3.4">
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bite"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -319,6 +319,11 @@ details.anim>*:not(summary){animation:dopen .2s ease-out}
 .qsb{min-width:22px;height:22px;border-radius:11px;border:1.5px solid var(--bd);display:grid;place-items:center;font-size:12px;font-weight:700}
 .qsi.on .qsb{background:var(--ac);border-color:var(--ac);color:#fff}
 #toast button{white-space:nowrap}
+
+.altc .dots{display:flex;align-items:center;gap:6px}
+.altc .dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.4;transition:background .25s,opacity .25s,transform .25s}
+.altc .dots i.on{background:#1f9d68;opacity:1;transform:scale(1.15)}
+.altc .altx{margin-left:auto;font-size:12px;color:var(--mut)}
 /* v1.8 */
 .overlay{inset:auto;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh)}
 .sheet{max-height:100%}
@@ -560,7 +565,7 @@ function frBtn(k,m,f,q,c){var fs=foodState(c,f),ic=fs==='eaten'?ICO_OK:fs==='out
 function dayRows(k,m,c,foods){var seen={},h='';
   resRows(k,m).forEach(function(x){
     if(x.r.alt&&x.r.alt.opts.length>1){var n=x.r.alt.opts.length,at='data-d="'+k+'" data-m="'+esc(m)+'" data-i="'+x.i+'"';
-      h+='<div class="sw altd"><div class="swl"><button class="swp" type="button" data-act="swap" '+at+' aria-label="Cambia alternativa">'+SWAPIC+'</button></div><div class="swc">'+x.parts.map(function(p){var f=norm(p.f);if(!f)return '';seen[f]=1;return frBtn(k,m,f,p.g,c)}).join('')+'<button class="altc" type="button" data-act="altopen" '+at+'>⇄ '+(x.sel+1)+'/'+n+(x.ov!=null?' · solo questo giorno':'')+'</button></div></div>'}
+      h+='<div class="sw altd"><div class="swl"><button class="swp" type="button" data-act="swap" '+at+' aria-label="Cambia alternativa">'+SWAPIC+'</button></div><div class="swc">'+x.parts.map(function(p){var f=norm(p.f);if(!f)return '';seen[f]=1;return frBtn(k,m,f,p.g,c)}).join('')+'<button class="altc" type="button" data-act="altopen" '+at+' aria-label="Alternativa '+(x.sel+1)+' di '+n+'"><span class="dots">'+Array.apply(null,Array(n)).map(function(_,q){return '<i'+(q===x.sel?' class="on"':'')+'></i>'}).join('')+'</span>'+(x.ov!=null?'<span class="altx">solo questo giorno</span>':'')+'</button></div></div>'}
     else x.parts.forEach(function(p){var f=norm(p.f);if(!f||seen[f])return;seen[f]=1;h+=frBtn(k,m,f,foods[f],c)})});
   return h}
 function doSwap(k,m,i,to){var t=tplForDate(parse(k)),r=t&&t.meals[m]&&t.meals[m][i];if(!r||!r.alt||r.alt.opts.length<2)return;
