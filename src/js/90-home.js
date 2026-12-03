@@ -1,5 +1,5 @@
 function viewHome(){
-  if(!hasPlan())return '<div class="empty">Per vedere la dashboard crea un template nella scheda Piano e assegnalo ai giorni.</div>'+backupBox();
+  if(!hasPlan())return '<div class="empty">Per vedere la dashboard crea un template nella scheda Piano e assegnalo ai giorni.</div>'+backupNote();
   var today=parse(iso(new Date())),k0=iso(today),fc=forecast(),h='<div class="grid">',i,f,m,mi,nm=null;
   h+=dayCard(today);
   for(i=0;i<7&&!nm;i++){var dd=addDays(today,i),kk=iso(dd),L=S.log[kk]||{};
@@ -28,6 +28,22 @@ function viewHome(){
   h+='<div class="card"><h3>Aderenza, 7 giorni</h3>'+(A+B?'<p class="stat">'+Math.round(A/(A+B)*100)+'%</p><p class="mut" style="margin:0">alimenti mangiati su '+days+(days===1?' giorno registrato':' giorni registrati')+'</p>':'<p class="mut" style="margin:0">Registra qualche pasto nel diario per vedere la percentuale.</p>')+'</div>';
   var keys=Object.keys(S.stock).filter(function(x){return S.stock[x]>0.01}),sm={};keys.forEach(function(x){sm[x]=S.stock[x]});
   h+='<div class="card"><h3>Dispensa</h3><p class="stat">'+(keys.length+Object.keys(S.have).filter(function(x){return !(S.stock[x]>0.01)}).length)+'</p><p class="mut" style="margin:0">alimenti in casa, '+sumStr(sm)+' in tutto</p></div>';
-  return h+lowH+'</div>'+backupBox()}
-function backupNote(){var a=backupAge();if(a!==null&&a<14)return '';return '<p class="mut" style="color:var(--warn);margin-top:40px;margin-bottom:-36px">'+(a===null?'Non hai mai fatto un backup.':'Ultimo backup: '+a+' giorni fa.')+' I dati sono solo su questo dispositivo: apri “Backup” qui sotto e copiali.</p>'}
-function backupBox(){return backupNote()+'<details class="mealbox" data-open="backup" style="margin-top:52px"'+(OPEN.backup?' open':'')+'><summary>Backup e dati <span class="mut">(ultimo: '+backupLabel()+')</span></summary><p class="mut">I dati restano nel browser di questo dispositivo. Qui puoi copiarli per metterli al sicuro o portarli su un altro dispositivo.</p><div class="row"><button class="btn s" data-act="bkshow">Mostra e copia i miei dati</button></div><textarea id="bkout" readonly rows="3" style="width:100%" aria-label="I tuoi dati"></textarea><p class="mut">Per importare dati da un altro dispositivo, incollali qui:</p><textarea id="bkin" rows="3" style="width:100%" placeholder="Incolla qui i dati" aria-label="Dati da importare"></textarea><div class="row"><button class="btn s" data-act="bkimp">Importa</button></div><p class="mut" id="bkmsg"></p><div class="row"><button class="btn s" data-act="cleannames">Unisci nomi duplicati (singolare / plurale)</button></div></details>'}
+  return h+lowH+'</div>'+backupNote()}
+function backupNote(){var a=backupAge();if(a!==null&&a<14)return '';return '<p class="mut" style="color:var(--warn);margin-top:40px">'+(a===null?'Non hai mai fatto un backup.':'Ultimo backup: '+a+' giorni fa.')+' I dati sono solo su questo dispositivo: <button class="lnk" type="button" data-act="setopen">apri le impostazioni</button> e salvali.</p>'}
+var SIC={'save':'<path d="M6 3h12v18l-6-4-6 4z"/>','scale':'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>','file': '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', 'copy': '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', 'rest': '<path d="M12 20V9M7 13l5-5 5 5M5 4h14"/>', 'merge': '<path d="M6 4v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v3M18 4v5M6 20v-3"/>', 'trash': '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
+function srow(act,ic,lab,sub,cls,extra){return '<button class="srow'+(cls?' '+cls:'')+'" type="button" data-act="'+act+'"'+(extra||'')+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SIC[ic]+'</svg><span class="stx"><span class="stl">'+lab+'</span>'+(sub?'<span class="sts">'+sub+'</span>':'')+'</span></button>'}
+function settingsHtml(){var t=localStorage.getItem(THEME_KEY),cur=(t==='dark'||t==='light')?t:'auto';
+  function sb(v,l){return '<button type="button" data-act="theme" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+l+'</button>'}
+  return '<h2 class="sh">Impostazioni</h2>'+
+  '<div class="sg">Aspetto</div><div class="sc"><div class="seg">'+sb('auto','Auto')+sb('light','Chiaro')+sb('dark','Scuro')+'</div></div>'+
+  '<div class="sg">Dati <span>ultimo backup: '+backupLabel()+'</span></div><div class="sc">'+
+    srow('bkfile','file','Scarica file di backup','Salva tutto in un file .json')+
+    srow('bkshow','copy','Copia i miei dati','Per portarli su un altro dispositivo')+
+    srow('bktog','rest','Ripristina da backup','Incolla i dati copiati')+
+    '<div id="bkbox" class="sbox" hidden><textarea id="bkin" rows="3" placeholder="Incolla qui i dati" aria-label="Dati da importare"></textarea><button class="btn s" data-act="bkimp">Importa</button></div>'+
+    '<textarea id="bkout" class="sout" readonly rows="2" aria-label="I tuoi dati" style="display:none"></textarea></div>'+
+  '<p class="smsg" id="bkmsg"></p>'+
+  '<div class="sg">Manutenzione</div><div class="sc">'+
+    srow('cleannames','merge','Unisci nomi duplicati','Singolare e plurale')+
+    srow('delall','trash','Cancella tutti i dati','Azione irreversibile','dng')+'</div>'+
+  '<p class="sver">bite. '+(document.querySelector('meta[name=app-version]')||{}).content+'</p>'}

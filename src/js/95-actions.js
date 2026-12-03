@@ -6,6 +6,7 @@ function afterFood(el){
 function syncUnit(el){afterFood(el)}
 function findRow(m,i,k){var l=document.querySelectorAll('#view input[data-k]');for(var x=0;x<l.length;x++){if(l[x].dataset.m===m&&l[x].dataset.i===String(i)&&l[x].dataset.k===k)return l[x]}return null}
 function pkAction(d){var a=d.dataset.a,t=tplById(cur);
+  if(a==='xpick'){var xv=norm(d.dataset.v),xs=XA;pkClose();if(xs&&xv){var xm=mealState(xs.k,xs.m);addExtra(xs.k,xs.m,xv,defGrams(xv),xm==='eaten'?'eaten':xm==='out'?'out':xm==='skipped'?'off':'');OPEN['log'+xs.k]=true;render()}XA=null;return}
   if(a==='switch'){cur=d.dataset.t;pkClose();pendingDel=null;render()}
   else if(a==='mmup'&&t){moveMeal(t,d.dataset.m,-1);pkClose();save();render()}
   else if(a==='mmdown'&&t){moveMeal(t,d.dataset.m,1);pkClose();save();render()}

@@ -38,9 +38,10 @@ function qbNeeds(date){
   var m={},t=tplForDate(date),k=iso(date),L=S.log[k]||{};if(!t)return m;
   Object.keys(t.meals).forEach(function(mm){var e=L[mm],mf=mealFoods(k,mm);Object.keys(mf).forEach(function(f){if(mf[f]>0)return;if(e&&foodState(e,f))return;m[P(f)]=1})});
   return m}
-function mealFoods(k,m){var o={};resRows(k,m).forEach(function(x){x.parts.forEach(function(p){var f=norm(p.f);if(f)o[f]=(o[f]||0)+(p.g>0?p.g:0)})});return o}
+function mealFoods(k,m,raw){var o={};resRows(k,m).forEach(function(x){x.parts.forEach(function(p){var f=norm(p.f);if(f)o[f]=(o[f]||0)+(p.g>0?p.g:0)})});var e=(S.log[k]||{})[m];if(!raw&&e&&e.qty)for(var f in e.qty)if(has(o,f))o[f]=e.qty[f];return o}
 function foodState(e,f){return !e?'':has(e.items,f)?'eaten':(e.out&&e.out[f])?'out':e.off[f]?'off':''}
-function mealState(k,m){var e=(S.log[k]||{})[m];if(!e)return '';var all=Object.keys(mealFoods(k,m));if(!all.length)return '';var ea=0,ou=0,of=0;all.forEach(function(f){var s=foodState(e,f);if(s==='eaten')ea++;else if(s==='out')ou++;else if(s==='off')of++});return ea===all.length?'eaten':ou===all.length?'out':of===all.length?'skipped':(ea+ou===all.length)?'mixed':(ea+ou+of)?'partial':''}
+function extrasOf(k,m){var e=(S.log[k]||{})[m];return (e&&e.extra)||[]}
+function mealState(k,m){var e=(S.log[k]||{})[m];if(!e)return '';var all=Object.keys(mealFoods(k,m)),ex=e.extra||[],n=all.length+ex.length;if(!n)return '';var ea=0,ou=0,of=0;all.forEach(function(f){var s=foodState(e,f);if(s==='eaten')ea++;else if(s==='out')ou++;else if(s==='off')of++});ex.forEach(function(x){if(x.st==='eaten')ea++;else if(x.st==='out')ou++;else if(x.st==='off')of++});return ea===n?'eaten':ou===n?'out':of===n?'skipped':(ea+ou===n)?'mixed':(ea+ou+of)?'partial':''}
 function groupMembersIn(f){return isGroup(f)?S.groups[f].members.filter(function(x){return (S.stock[x]||0)>0.01}):[]}
 function needsChoice(f,need){return isGroup(f)&&need>0&&groupMembersIn(f).length>1}
 function allFoods(){
@@ -66,7 +67,7 @@ function cleanNames(){var n=0;
   ren(S.units,false);ren(S.lastQty,false);ren(S.noQty,false);
   Object.keys(S.products||{}).forEach(function(c){var p=S.products[c];if(p&&p.name&&canon(p.name)!==norm(p.name)){p.name=canon(p.name);n++}});
   Object.keys(S.groups).forEach(function(g){var G=S.groups[g],seen={};G.members=G.members.map(function(m){var c=canon(m);if(c!==m)n++;return c}).filter(function(m){if(seen[m])return false;seen[m]=1;return true})});
-  for(var d in S.log)for(var m in S.log[d]){var e=S.log[d][m];['items','out','src','off'].forEach(function(k){ren(e[k],false)})}
+  for(var d in S.log)for(var m in S.log[d]){var e=S.log[d][m];(e.extra||[]).forEach(function(x){var c=canon(x.f);if(c!==x.f){x.f=c;n++}});['items','out','src','off','qty'].forEach(function(k){ren(e[k],false)})}
   if(n)save();return n}
 function backupAge(){var t=S.lastBackup;if(!t)return null;return Math.floor((Date.now()-t)/86400000)}
 function backupLabel(){var a=backupAge();return a===null?'mai fatto':a<=0?'oggi':a===1?'ieri':a+' giorni fa'}
