@@ -55,7 +55,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('click',function(e){
   var qe=e.target.closest('.qt.ed');if(qe){var qb=qe.closest('button[data-d]');if(qb){e.stopPropagation();openQtyEdit(qb.dataset.d,qb.dataset.m,qb.dataset.f?norm(qb.dataset.f):extrasOf(qb.dataset.d,qb.dataset.m)[+qb.dataset.j].f,qb.dataset.j!=null?+qb.dataset.j:null);return}}
   var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tab){hideToast();tab=b.dataset.tab;pendingDel=null;render();var vv=document.getElementById('view');vv.classList.remove('enter');void vv.offsetWidth;vv.classList.add('enter');window.scrollTo(0,0);return}
+  if(b.dataset.tab){hideToast();tab=b.dataset.tab;pendingDel=null;render();var vv=document.getElementById('view');vv.classList.remove('enter');void vv.offsetWidth;vv.classList.add('enter');window.scrollTo(0,0);if(tab==='log')setTimeout(scrollToNextMeal,380);return}
   var a=b.dataset.act,t=tplById(cur),m=b.dataset.m,i=+b.dataset.i;
   if(DELMSG[a]&&!b.dataset.rmd){var rw=b.closest('.sw');if(rw&&(b.classList.contains('swb')||a==='delrow'||a==='delstock'||a==='delprod')){if(!rw.classList.contains('rm'))rmRow(rw,b);return}}
   var snap=DELMSG[a]?JSON.stringify(S):null;if(a!=='undo'&&!DELMSG[a])hideToast();

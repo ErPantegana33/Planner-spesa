@@ -46,7 +46,7 @@ function logDay(i){
   ml.forEach(function(m){
     var foods=mealFoods(k,m),names=Object.keys(foods),st=mealState(k,m),c=(S.log[k]||{})[m],em=esc(m),chip=(c&&(Object.keys(c.items).length||Object.keys(c.out||{}).length||extrasOf(k,m).some(function(x){return x.st==='eaten'||x.st==='out'})))?'<button class="tchip" data-act="mtime" data-d="'+k+'" data-m="'+em+'" aria-label="Cambia ora del pasto">'+(c.time||'Aggiungi ora')+'</button>':'';
     if(!names.length&&!c)return;
-    h+='<div class="mh"><span class="mname"><strong>'+em+'</strong>'+chip+'</span>'+(st==='partial'?'<span class="mut">in parte</span>':'')+(fut?'':'<button class="tg e ico" data-act="eat" data-d="'+k+'" data-m="'+em+'" aria-pressed="'+(st==='eaten')+'" aria-label="Mangiato a casa" title="A casa">'+TI_HOME+'</button>')+'<button class="tg o ico" data-act="out" data-d="'+k+'" data-m="'+em+'" aria-pressed="'+(st==='out')+'" aria-label="Mangiato fuori" title="Fuori">'+TI_OUT+'</button><button class="tg k ico" data-act="skip" data-d="'+k+'" data-m="'+em+'" aria-pressed="'+(st==='skipped')+'" aria-label="Pasto saltato" title="Saltato">'+TI_SKIP+'</button></div><div class="flist">'+dayRows(k,m,c,foods)+extraRows(k,m,c)+'</div>'+(fut?'':'<button class="xadd" type="button" data-act="xadd" data-d="'+k+'" data-m="'+em+'">+ Aggiungi altro</button>')});
+    h+='<div class="mh" data-meal="'+em+'"><span class="mname"><strong>'+em+'</strong>'+chip+'</span>'+(st==='partial'?'<span class="mut">in parte</span>':'')+(fut?'':'<button class="tg e ico" data-act="eat" data-d="'+k+'" data-m="'+em+'" aria-pressed="'+(st==='eaten')+'" aria-label="Mangiato a casa" title="A casa">'+TI_HOME+'</button>')+'<button class="tg o ico" data-act="out" data-d="'+k+'" data-m="'+em+'" aria-pressed="'+(st==='out')+'" aria-label="Mangiato fuori" title="Fuori">'+TI_OUT+'</button><button class="tg k ico" data-act="skip" data-d="'+k+'" data-m="'+em+'" aria-pressed="'+(st==='skipped')+'" aria-label="Pasto saltato" title="Saltato">'+TI_SKIP+'</button></div><div class="flist">'+dayRows(k,m,c,foods)+extraRows(k,m,c)+'</div>'+(fut?'':'<button class="xadd" type="button" data-act="xadd" data-d="'+k+'" data-m="'+em+'">+ Aggiungi altro</button>')});
   return h+'</details>'}
 function viewLog(){
   if(!hasPlan())return '<div class="empty">Assegna i template ai giorni nella scheda Piano per usare il diario.</div>';
@@ -60,6 +60,12 @@ function viewLog(){
   for(i=1;i<=7;i++)h+=logDay(-i);
   h+='</details>';
   return h}
+function scrollToNextMeal(){var k=iso(new Date()),ml=mealsOf(k),nm=null;
+  for(var i=0;i<ml.length;i++){if(Object.keys(mealFoods(k,ml[i])).length&&mealState(k,ml[i])===''){nm=ml[i];break}}
+  if(nm===null)return;
+  var el=document.querySelector('.mealbox.today .mh[data-meal="'+nm.replace(/"/g,'\\"')+'"]');if(!el)return;
+  var y=el.getBoundingClientRect().top+window.pageYOffset-20,rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(y<40)return;window.scrollTo({top:y,behavior:rm?'auto':'smooth'})}
 var XA=null;
 function extraRows(k,m,c){return ((c&&c.extra)||[]).map(function(x,j){var ic=x.st==='eaten'?ICO_OK:x.st==='out'?ICO_OUT:x.st==='off'?ICO_NO:'<span class="ck"></span>';
   var at='data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'"';return swr('<div class="fr xr" data-off="'+(x.st==='off')+'"><button class="xmain" type="button" data-act="xtog" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-pressed="'+(x.st==='eaten')+'">'+ic+'<span class="nm">'+esc(x.f)+'<span class="tag">extra</span></span><span class="qt ed">'+dq(x.f,x.g)+'</span></button><button class="xrm dx" type="button" data-act="xdel" data-d="'+k+'" data-m="'+esc(m)+'" data-j="'+j+'" aria-label="Rimuovi '+esc(x.f)+'">×</button></div>',at).replace('class="sw"','class="sw xrw"')}).join('')}
