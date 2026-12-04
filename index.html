@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="it">
 <head>
-<meta name="app-version" content="v2.4.16">
+<meta name="app-version" content="v2.4.18">
 <meta charset="utf-8">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="bite"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -579,7 +579,7 @@ function frBtn(k,m,f,q,c){var fs=foodState(c,f),ic=fs==='eaten'?ICO_OK:fs==='out
 function dayRows(k,m,c,foods){var seen={},h='';
   resRows(k,m).forEach(function(x){
     if(x.r.alt&&x.r.alt.opts.length>1){var n=x.r.alt.opts.length,at='data-d="'+k+'" data-m="'+esc(m)+'" data-i="'+x.i+'"';
-      h+='<div class="sw altd"><div class="swl"><button class="swp" type="button" data-act="swap" '+at+' aria-label="Cambia alternativa">'+SWAPIC+'</button></div><div class="swc">'+x.parts.map(function(p){var f=norm(p.f);if(!f)return '';seen[f]=1;return frBtn(k,m,f,p.g,c)}).join('')+'<button class="altc" type="button" data-act="altopen" '+at+' aria-label="Alternativa '+(x.sel+1)+' di '+n+'"><span class="dots">'+Array.apply(null,Array(n)).map(function(_,q){return '<i'+(q===x.sel?' class="on"':'')+'></i>'}).join('')+'</span>'+(x.ov!=null?'<span class="altx">solo questo giorno</span>':'')+'</button></div></div>'}
+      h+='<div class="sw altd"><div class="swl"><button class="swp" type="button" data-act="swap" '+at+' aria-label="Cambia alternativa">'+SWAPIC+'</button></div><div class="swc">'+x.parts.map(function(p){var f=norm(p.f);if(!f)return '';seen[f]=1;return frBtn(k,m,f,(c&&c.qty&&has(c.qty,f))?c.qty[f]:p.g,c)}).join('')+'<button class="altc" type="button" data-act="altopen" '+at+' aria-label="Alternativa '+(x.sel+1)+' di '+n+'"><span class="dots">'+Array.apply(null,Array(n)).map(function(_,q){return '<i'+(q===x.sel?' class="on"':'')+'></i>'}).join('')+'</span>'+(x.ov!=null?'<span class="altx">solo questo giorno</span>':'')+'</button></div></div>'}
     else x.parts.forEach(function(p){var f=norm(p.f);if(!f||seen[f])return;seen[f]=1;h+=frBtn(k,m,f,foods[f],c)})});
   return h}
 function doSwap(k,m,i,to){var t=tplForDate(parse(k)),r=t&&t.meals[m]&&t.meals[m][i];if(!r||!r.alt||r.alt.opts.length<2)return;
@@ -754,7 +754,7 @@ function setMealQty(k,m,f,g){var e0=(S.log[k]||{})[m],st=foodState(e0,f);if(st==
   tidyEntry(k,m);if(st==='eaten')setFood(k,m,f,'eaten');save()}
 function setExtraQty(k,m,j,g){var x=extrasOf(k,m)[j];if(!x)return;var st=x.st;if(st==='eaten')setExtra(k,m,j,'');x.g=g>0?g:0;if(st==='eaten')setExtra(k,m,j,'eaten');save()}
 function openQtyEdit(k,m,f,j){DQ={k:k,m:m,f:f,j:j};var isX=j!=null,x=isX?extrasOf(k,m)[j]:null,cur=isX?(x?x.g:0):(mealFoods(k,m)[f]||0),base=mealFoods(k,m,true)[f]||0,e=(S.log[k]||{})[m],mod=!isX&&e&&e.qty&&has(e.qty,f);
-  pkMode='dqe';pkOpen('<h2 style="margin-top:0">'+esc(cap(f))+'</h2><p class="mut" style="margin-top:0">'+(isX?'Quantità di questo extra':'Quantità solo per questo pasto ('+esc(m.toLowerCase())+')'+(mod?' · nella dieta: '+dq(f,base):''))+'</p><div class="row"><input id="dqin" class="g" type="text" inputmode="decimal" value="'+(cur>0?fmt(cur):'')+'" placeholder="0" aria-label="Quantità" autocomplete="off" style="flex:1"><span class="mut ul">'+ulab(unitOf(f))+'</span></div><div class="row"><button class="btn" data-act="dqgo">Salva</button>'+(mod?'<button class="btn s" data-act="dqrst">Ripristina quella della dieta</button>':'')+'</div>');
+  pkMode='dqe';pkOpen('<h2 style="margin-top:0">'+esc(cap(f))+'</h2><p class="mut" style="margin-top:0">'+(isX?'Quantità di questo extra':'Quantità solo per questo pasto ('+esc(m.toLowerCase())+')'+(mod?' · nella dieta: '+dq(f,base):''))+'</p><div class="row"><input id="dqin" class="g" type="text" inputmode="decimal" value="" placeholder="'+(cur>0?fmt(cur):'0')+'" aria-label="Quantità" autocomplete="off" style="flex:1"><span class="mut ul">'+ulab(unitOf(f))+'</span></div><div class="row"><button class="btn" data-act="dqgo">Salva</button>'+(mod?'<button class="btn s" data-act="dqrst">Ripristina quella della dieta</button>':'')+'</div>');
   var i=document.getElementById('dqin');if(i&&window.matchMedia&&!window.matchMedia('(hover:none)').matches){i.focus();i.select()}}
 function dayCard(d){var t=tplForDate(d),st=t?'background:'+t.color+';border-color:transparent;color:'+inkOn(t.color):'';return '<div class="card wide daycard" style="'+st+'"><div class="dayl">'+cap(d.toLocaleDateString('it-IT',{weekday:'long'}))+', '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+'</div><p class="big" style="font-size:28px;margin:2px 0 0">'+(t?esc(t.name):'Giorno libero')+'</p></div>'}
 function viewWk(){
@@ -1187,7 +1187,7 @@ document.addEventListener('click',function(e){
   else if(a==='hzm'||a==='hzp'){S.horizon=Math.max(1,Math.min(60,(S.horizon||7)+(a==='hzp'?1:-1)));save();render();return}
   else if(a==='mtime'){var tc=(S.log[b.dataset.d]||{})[m];pkMode='mtime';pkOpen('<h2 style="margin-top:0">Ora del pasto</h2><p class="mut" style="margin-top:0">'+esc(m)+'</p><input id="mtin" type="time" class="f" style="width:100%" value="'+((tc&&tc.time)||nowHM())+'" aria-label="Ora"><div class="row"><button class="btn" data-act="mtimego" data-d="'+b.dataset.d+'" data-m="'+esc(m)+'">Salva</button></div>');return}
   else if(a==='xadd'){openXAdd(b.dataset.d,m);return}
-  else if(a==='dqgo'){if(!DQ)return;var dv=document.getElementById('dqin').value.trim(),dn=num(dv),ds=DQ;pkClose();DQ=null;if(ds.j!=null)setExtraQty(ds.k,ds.m,ds.j,dn);else setMealQty(ds.k,ds.m,ds.f,dv===''?null:dn)}
+  else if(a==='dqgo'){if(!DQ)return;var dv=document.getElementById('dqin').value.trim(),dn=num(dv),ds=DQ;pkClose();DQ=null;if(dv==='')return;if(ds.j!=null)setExtraQty(ds.k,ds.m,ds.j,dn);else setMealQty(ds.k,ds.m,ds.f,dn)}
   else if(a==='dqrst'){if(!DQ)return;var dr=DQ;pkClose();DQ=null;setMealQty(dr.k,dr.m,dr.f,null)}
   else if(a==='xtog'){toggleExtra(b.dataset.d,m,+b.dataset.j)}
   else if(a==='xdel'){delExtra(b.dataset.d,m,+b.dataset.j)}

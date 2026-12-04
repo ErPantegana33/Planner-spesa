@@ -128,7 +128,7 @@ document.addEventListener('click',function(e){
   else if(a==='hzm'||a==='hzp'){S.horizon=Math.max(1,Math.min(60,(S.horizon||7)+(a==='hzp'?1:-1)));save();render();return}
   else if(a==='mtime'){var tc=(S.log[b.dataset.d]||{})[m];pkMode='mtime';pkOpen('<h2 style="margin-top:0">Ora del pasto</h2><p class="mut" style="margin-top:0">'+esc(m)+'</p><input id="mtin" type="time" class="f" style="width:100%" value="'+((tc&&tc.time)||nowHM())+'" aria-label="Ora"><div class="row"><button class="btn" data-act="mtimego" data-d="'+b.dataset.d+'" data-m="'+esc(m)+'">Salva</button></div>');return}
   else if(a==='xadd'){openXAdd(b.dataset.d,m);return}
-  else if(a==='dqgo'){if(!DQ)return;var dv=document.getElementById('dqin').value.trim(),dn=num(dv),ds=DQ;pkClose();DQ=null;if(ds.j!=null)setExtraQty(ds.k,ds.m,ds.j,dn);else setMealQty(ds.k,ds.m,ds.f,dv===''?null:dn)}
+  else if(a==='dqgo'){if(!DQ)return;var dv=document.getElementById('dqin').value.trim(),dn=num(dv),ds=DQ;pkClose();DQ=null;if(dv==='')return;if(ds.j!=null)setExtraQty(ds.k,ds.m,ds.j,dn);else setMealQty(ds.k,ds.m,ds.f,dn)}
   else if(a==='dqrst'){if(!DQ)return;var dr=DQ;pkClose();DQ=null;setMealQty(dr.k,dr.m,dr.f,null)}
   else if(a==='xtog'){toggleExtra(b.dataset.d,m,+b.dataset.j)}
   else if(a==='xdel'){delExtra(b.dataset.d,m,+b.dataset.j)}
